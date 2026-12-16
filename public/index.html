@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرم مصاحبه و ارزیابی اعضا — سیمورا</title>
+<style>
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/Vazirmatn-Regular.ttf") format("truetype");
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/Vazirmatn-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/Vazirmatn-Bold.ttf") format("truetype");
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/Vazirmatn-ExtraBold.ttf") format("truetype");
+    font-weight: 800;
+  }
+
+  :root {
+    --orange: #ed6123;
+    --ink: #14181f;
+    --muted: #5b6472;
+    --line: #d7dbe2;
+    --soft: #f4f6f9;
+    --card: #ffffff;
+    --dark: #111827;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+    background: #eef1f5;
+    color: var(--ink);
+  }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+
+  .topbar {
+    background: var(--dark);
+    color: #ffffff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 46px; height: 46px; display: block; }
+  .brand strong { display: block; font-size: 18px; line-height: 1.2; letter-spacing: .06em; }
+  .brand span { display: block; font-size: 12px; color: #cbd5e1; }
+  .topbar .status { font-size: 12px; color: #cbd5e1; text-align: left; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: calc(100vh - 74px);
+  }
+
+  .sidebar {
+    background: #1b2430;
+    color: #ffffff;
+    padding: 20px;
+    position: sticky;
+    top: 74px;
+    height: calc(100vh - 74px);
+    overflow: auto;
+  }
+  .sidebar h2 {
+    font-size: 13px;
+    color: #93a3b8;
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+  .steps { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 6px; }
+  .steps button {
+    width: 100%;
+    text-align: right;
+    background: transparent;
+    border: 0;
+    color: #cbd5e1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .steps button:hover:not(.active) { background: #263241; color: #ffffff; }
+  .steps button.active { background: var(--orange); color: #ffffff; font-weight: 700; }
+
+  .sidebar .actions { display: grid; gap: 8px; margin-top: 18px; }
+  .actions button, .actions .file-label {
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    background: #263241;
+    color: #ffffff;
+    text-align: center;
+  }
+  .actions button.primary { background: var(--orange); }
+  .actions button.danger { background: #7f1d1d; }
+  .actions .file-label { display: block; }
+  .storage {
+    margin-top: 18px;
+    padding: 12px;
+    background: #111827;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #cbd5e1;
+  }
+  .storage strong { color: #ffffff; }
+
+  .main { padding: 24px; max-width: 1100px; width: 100%; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(17, 24, 39, .06);
+  }
+  .card.hidden { display: none; }
+  .card h1 { font-size: 24px; margin: 0 0 6px; }
+  .card .subtitle { color: var(--muted); margin: 0 0 18px; }
+
+  .section { margin-top: 22px; }
+  .section > h2 {
+    font-size: 17px;
+    margin: 0 0 10px;
+    padding: 10px 14px;
+    background: var(--soft);
+    border-right: 5px solid var(--orange);
+    border-radius: 8px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .field label { display: block; font-size: 13px; color: #333; margin-bottom: 8px; }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    border: 1px solid #b9c0cc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    background: #ffffff;
+  }
+  .field textarea { min-height: 80px; resize: vertical; }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .checkbox-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; }
+  .check input { width: 18px; height: 18px; accent-color: var(--orange); }
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cat { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .cat .check { font-weight: 700; }
+  .cat small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+  .skill-group { margin-top: 14px; }
+  .skill-head { font-weight: 700; margin-bottom: 6px; }
+  .skill-head span { font-weight: 400; color: var(--muted); font-size: 13px; }
+
+  .scoring-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .scoring-table th, .scoring-table td {
+    border: 1px solid var(--line);
+    padding: 10px;
+    text-align: right;
+  }
+  .scoring-table th { background: var(--soft); }
+  .scoring-table td.score { width: 160px; text-align: center; }
+  .scoring-table input[type="number"] {
+    width: 80px;
+    padding: 8px;
+    border: 1px solid #b9c0cc;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .total-row td { background: var(--soft); font-weight: 700; }
+  .total-output { font-size: 16px; }
+
+  .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .topic-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 230px; }
+  .topic-box h3 { font-size: 15px; margin: 0 0 8px; }
+  .topic-box textarea { min-height: 150px; }
+
+  .actions-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    background: var(--soft);
+    color: var(--ink);
+  }
+  .btn.primary { background: var(--orange); color: #ffffff; }
+  .btn.danger { background: #fee2e2; color: #991b1b; }
+
+  .signature-wrap { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  canvas#signature {
+    width: 100%;
+    max-width: 520px;
+    height: 160px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #ffffff;
+    touch-action: none;
+  }
+  .signature-tools { display: flex; flex-direction: column; gap: 8px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: #111827;
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .grid2, .cats, .topic-grid, .checkbox-list { grid-template-columns: 1fr; }
+    .main { padding: 14px; }
+    .card { padding: 18px; }
+  }
+
+  @media print {
+    .topbar, .sidebar, .actions-bar, .toast, .no-print { display: none !important; }
+    .layout { display: block; }
+    .main { padding: 0; max-width: none; }
+    .card {
+      display: block !important;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      margin: 0 0 12mm;
+      break-before: page;
+      break-inside: avoid;
+    }
+    .card:first-of-type { break-before: auto; }
+    body { background: #ffffff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <img src="assets/logo.png" alt="Simora">
+    <div>
+      <strong>SIMORA</strong>
+      <span>خانوادهٔ مورا / Mora Family</span>
+    </div>
+  </div>
+  <div class="status" id="storageStatus">هیچ پیش‌نویس ذخیره‌شده‌ای نیست</div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>مراحل فرم</h2>
+    <nav class="steps" aria-label="مراحل فرم">
+      <button class="step-btn active" data-step="1">۱. اطلاعات کاندید</button>
+      <button class="step-btn" data-step="2">۲. سؤالات مصاحبه</button>
+      <button class="step-btn" data-step="3">۳. سؤالات تکمیلی</button>
+      <button class="step-btn" data-step="4">۴. ارزیابی و امتیاز</button>
+      <button class="step-btn" data-step="5">۵. موضوعات اضافی</button>
+      <button class="step-btn" data-step="6">۶. نتیجه و امضا</button>
+    </nav>
+
+    <div class="actions">
+      <button class="primary" id="saveBtn" type="button">ذخیره پیش‌نویس</button>
+      <button id="loadBtn" type="button">بارگذاری پیش‌نویس</button>
+      <button id="exportBtn" type="button">دانلود JSON</button>
+      <label class="file-label">آپلود JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      <button id="printBtn" type="button">چاپ / PDF</button>
+      <button class="danger" id="clearBtn" type="button">پاک کردن فرم</button>
+    </div>
+
+    <div class="storage">
+      <strong>حافظهٔ محلی</strong><br>
+      داده‌ها در مرورگر شما ذخیره می‌شوند. پیش‌نویس هنگام ورود خودکار بازیابی می‌شود.
+    </div>
+  </aside>
+
+  <main class="main">
+    <form id="interviewForm">
+      <section class="card" data-step="1">
+        <h1>۱. اطلاعات کاندید</h1>
+        <p class="subtitle">پیش‌فرض‌ها و امتیازات را کامل کنید؛ فرم خودکار ذخیره می‌شود.</p>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="interviewDate">تاریخ مصاحبه</label>
+            <input type="date" id="interviewDate" name="interviewDate">
+          </div>
+          <div class="field">
+            <label for="fillDate">تاریخ پر کردن</label>
+            <input type="date" id="fillDate" name="fillDate">
+          </div>
+          <div class="field">
+            <label for="candidateName">نام و نام خانوادگی</label>
+            <input id="candidateName" name="candidateName" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="phone">شماره تماس</label>
+            <input id="phone" name="phone" inputmode="tel">
+          </div>
+          <div class="field">
+            <label for="city">شهر / محل سکونت</label>
+            <input id="city" name="city">
+          </div>
+          <div class="field">
+            <label for="mainSkill">مهارت یا تخصص اصلی</label>
+            <input id="mainSkill" name="mainSkill">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>دسته‌بندی تخصص</h2>
+          <div class="cats">
+            <div class="cat">
+              <label class="check">
+                <input type="checkbox" name="category" value="mora-media">
+                <span><b>مورامدیا</b><small>رسانه و تولید محتوا</small></span>
+              </label>
+            </div>
+            <div class="cat">
+              <label class="check">
+                <input type="checkbox" name="category" value="mora-tech">
+                <span><b>موراتک</b><small>فناوری و توسعه دیجیتال</small></span>
+              </label>
+            </div>
+            <div class="cat">
+              <label class="check">
+                <input type="checkbox" name="category" value="mora-office">
+                <span><b>مورآفیس</b><small>اداری و ارائه</small></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>مهارت‌ها</h2>
+
+          <div class="skill-group">
+            <div class="skill-head">مورامدیا — <span>رسانه و تولید محتوا</span></div>
+            <div class="checkbox-list">
+              <label class="check"><input type="checkbox" name="skill" value="idea"> ایده‌پرداز</label>
+              <label class="check"><input type="checkbox" name="skill" value="motion"> موشن‌گرافی</label>
+              <label class="check"><input type="checkbox" name="skill" value="content"> تولید محتوا</label>
+              <label class="check"><input type="checkbox" name="skill" value="photo"> تصویربرداری</label>
+              <label class="check"><input type="checkbox" name="skill" value="edit"> تدوین</label>
+              <label class="check"><input type="checkbox" name="skill" value="podcast"> پادکست</label>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-head">موراتک — <span>فناوری و توسعه دیجیتال</span></div>
+            <div class="checkbox-list">
+              <label class="check"><input type="checkbox" name="skill" value="ai"> هوش مصنوعی</label>
+              <label class="check"><input type="checkbox" name="skill" value="website"> سایت</label>
+              <label class="check"><input type="checkbox" name="skill" value="programmer"> برنامه‌نویس</label>
+              <label class="check"><input type="checkbox" name="skill" value="app"> تولید اپ</label>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-head">مورآفیس — <span>اداری و ارائه</span></div>
+            <div class="checkbox-list">
+              <label class="check"><input type="checkbox" name="skill" value="powerpoint"> پاورپوینت</label>
+              <label class="check"><input type="checkbox" name="skill" value="word"> ورد</label>
+              <label class="check"><input type="checkbox" name="skill" value="excel"> اکسل</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="2">
+        <h1>۲. سؤالات مصاحبه</h1>
+        <p class="subtitle">پاسخ‌های متنی و گزینه‌های انتخابی را تکمیل کنید.</p>
+
+        <div class="section">
+          <h2>سؤالات اصلی</h2>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q1">۱. چه مهارت‌هایی دارید؟</label>
+            <textarea id="q1" name="q1" rows="3"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q2">۲. با چه نرم‌افزارهایی کار کرده‌اید؟</label>
+            <textarea id="q2" name="q2" rows="3"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q3">۳. میزان تسلط شما به مهارت تخصصی‌تان چقدر است؟</label>
+            <div class="checkbox-list" style="margin-top: 6px;">
+              <label class="check"><input type="radio" name="q3" value="low"> کم</label>
+              <label class="check"><input type="radio" name="q3" value="medium"> متوسط</label>
+              <label class="check"><input type="radio" name="q3" value="good"> خوب</label>
+              <label class="check"><input type="radio" name="q3" value="high"> بالا</label>
+              <label class="check"><input type="radio" name="q3" value="excellent"> عالی</label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q4">۴. آیا سابقهٔ فعالیت تیمی یا پروژه‌ای دارید؟</label>
+            <div class="checkbox-list" style="margin-bottom: 8px;">
+              <label class="check"><input type="radio" name="q4" value="yes"> بله</label>
+              <label class="check"><input type="radio" name="q4" value="no"> خیر</label>
+            </div>
+            <label for="q4Detail">توضیحات</label>
+            <textarea id="q4Detail" name="q4Detail" rows="2"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q5">۵. آیا نمونه‌کار یا پروژه‌ای برای ارائه دارید؟</label>
+            <div class="checkbox-list" style="margin-bottom: 8px;">
+              <label class="check"><input type="radio" name="q5" value="yes"> بله</label>
+              <label class="check"><input type="radio" name="q5" value="no"> خیر</label>
+            </div>
+            <label for="portfolioLink">لینک نمونه‌کارها</label>
+            <input id="portfolioLink" name="portfolioLink" placeholder="https://...">
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="intro">خودتان را در چند جمله معرفی کنید</label>
+            <textarea id="intro" name="intro" rows="4"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="3">
+        <h1>۳. سؤالات تکمیلی</h1>
+        <p class="subtitle">سؤالات همکاری، زمان آزاد و تجربهٔ تیمی.</p>
+
+        <div class="section">
+          <h2>سؤالات تکمیلی</h2>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q6">۶. چرا برای همکاری با این مجموعه علاقه دارید؟</label>
+            <textarea id="q6" name="q6" rows="3"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q7">۷. در صورت بروز اختلاف با یکی از اعضا چه می‌کنید؟</label>
+            <textarea id="q7" name="q7" rows="3"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q8">۸. چه هدفی از عضویت در این مجموعه دارید؟</label>
+            <textarea id="q8" name="q8" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>زمان و تجربهٔ تیمی</h2>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="availability">چقدر وقت آزاد در مجموعه زمان دارید؟</label>
+            <div class="checkbox-list" style="margin-top: 6px;">
+              <label class="check"><input type="radio" name="availability" value="less-than-one-day"> کمتر از یک روز</label>
+              <label class="check"><input type="radio" name="availability" value="one-to-two-days"> یک تا دو روز</label>
+              <label class="check"><input type="radio" name="availability" value="three-plus-days"> سه روز و بیشتر</label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="teamExperience">چه تجربه‌ای از همکاری در تیم دارید؟</label>
+            <textarea id="teamExperience" name="teamExperience" rows="4"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="4">
+        <h1>۴. ارزیابی و امتیاز</h1>
+        <p class="subtitle">امتیاز هر معیار از ۱ تا ۱۰؛ امتیاز کل تا ۷۰ به‌صورت خودکار محاسبه می‌شود.</p>
+
+        <div class="section">
+          <h2>ارزیابی مصاحبه‌گر</h2>
+          <table class="scoring-table">
+            <thead>
+              <tr>
+                <th>معیار</th>
+                <th>امتیاز (۱ تا ۱۰)</th>
+                <th>توضیح</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>مهارت تخصصی</td><td class="score"><input type="number" min="1" max="10" name="score-skill" aria-label="امتیاز مهارت تخصصی"></td><td></td></tr>
+              <tr><td>خلاقیت</td><td class="score"><input type="number" min="1" max="10" name="score-creativity" aria-label="امتیاز خلاقیت"></td><td></td></tr>
+              <tr><td>مسئولیت‌پذیری</td><td class="score"><input type="number" min="1" max="10" name="score-responsibility" aria-label="امتیاز مسئولیت‌پذیری"></td><td></td></tr>
+              <tr><td>کار تیمی</td><td class="score"><input type="number" min="1" max="10" name="score-teamwork" aria-label="امتیاز کار تیمی"></td><td></td></tr>
+              <tr><td>نظم و تعهد</td><td class="score"><input type="number" min="1" max="10" name="score-discipline" aria-label="امتیاز نظم و تعهد"></td><td></td></tr>
+              <tr><td>انگیزه و علاقه</td><td class="score"><input type="number" min="1" max="10" name="score-motivation" aria-label="امتیاز انگیزه و علاقه"></td><td></td></tr>
+              <tr><td>قدرت یادگیری</td><td class="score"><input type="number" min="1" max="10" name="score-learning" aria-label="امتیاز قدرت یادگیری"></td><td></td></tr>
+              <tr class="total-row">
+                <td>امتیاز کل</td>
+                <td class="score"><output class="total-output" id="totalScore">۰ / ۷۰</output></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="field" style="margin-top: 16px;">
+            <label for="interviewerNote">نظر کلی مصاحبه‌گر</label>
+            <textarea id="interviewerNote" name="interviewerNote" rows="5"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="5">
+        <h1>۵. موضوعات اضافی</h1>
+        <p class="subtitle">مواردی که در سؤالات قبلی مطرح نشده‌اند؛ همین‌جا بنویسید.</p>
+
+        <div class="section">
+          <h2>موضوعات اضافی و توضیحات آزاد</h2>
+
+          <div class="topic-grid">
+            <div class="topic-box">
+              <h3>موضوع اول / نکتهٔ تکمیلی</h3>
+              <textarea id="topic1" name="topic1" rows="6"></textarea>
+            </div>
+            <div class="topic-box">
+              <h3>موضوع دوم / نکتهٔ تکمیلی</h3>
+              <textarea id="topic2" name="topic2" rows="6"></textarea>
+            </div>
+            <div class="topic-box">
+              <h3>موضوع سوم / نکتهٔ تکمیلی</h3>
+              <textarea id="topic3" name="topic3" rows="6"></textarea>
+            </div>
+            <div class="topic-box">
+              <h3>موضوع چهارم / نکتهٔ تکمیلی</h3>
+              <textarea id="topic4" name="topic4" rows="6"></textarea>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 16px;">
+            <label for="notes">نکات مهم مصاحبه یا توضیحات تکمیلی</label>
+            <textarea id="notes" name="notes" rows="6"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="6">
+        <h1>۶. نتیجه و امضا</h1>
+        <p class="subtitle">نتیجهٔ مصاحبه و مشخصات مصاحبه‌گر را ثبت کنید.</p>
+
+        <div class="section">
+          <h2>نتیجهٔ مصاحبه</h2>
+          <div class="checkbox-list" style="margin-top: 6px;">
+            <label class="check"><input type="radio" name="result" value="accepted"> پذیرش</label>
+            <label class="check"><input type="radio" name="result" value="conditional"> پذیرش مشروط</label>
+            <label class="check"><input type="radio" name="result" value="retry"> نیازمند مصاحبهٔ مجدد</label>
+            <label class="check"><input type="radio" name="result" value="rejected"> عدم پذیرش</label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>توضیحات نهایی مصاحبه‌گر</h2>
+          <div class="field">
+            <label for="finalNotes">توضیحات</label>
+            <textarea id="finalNotes" name="finalNotes" rows="6"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>مشخصات مصاحبه‌گر</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="interviewerName">نام مصاحبه‌گر</label>
+              <input id="interviewerName" name="interviewerName">
+            </div>
+            <div class="field">
+              <label for="signatureDate">تاریخ امضا</label>
+              <input type="date" id="signatureDate" name="signatureDate">
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 14px;">
+            <label>امضا</label>
+            <div class="signature-wrap">
+              <canvas id="signature" width="600" height="180"></canvas>
+              <div class="signature-tools">
+                <button class="btn" id="clearSignatureBtn" type="button">پاک کردن امضا</button>
+                <span class="hint" style="font-size: 12px; color: var(--muted);">با ماوس یا انگشت امضا کنید.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-bar no-print">
+          <button class="btn primary" id="saveBottomBtn" type="button">ذخیره پیش‌نویس</button>
+          <button class="btn" id="printBottomBtn" type="button">چاپ / PDF</button>
+          <button class="btn danger" id="clearBottomBtn" type="button">پاک کردن فرم</button>
+        </div>
+      </section>
+    </form>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "simora-interview-form-v1";
+  const form = document.getElementById("interviewForm");
+  const toastEl = document.getElementById("toast");
+  const statusEl = document.getElementById("storageStatus");
+  const signatureCanvas = document.getElementById("signature");
+  const signatureCtx = signatureCanvas.getContext("2d");
+
+  let toastTimer = null;
+  let saveTimer = null;
+  let drawing = false;
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("show");
+    }, 2400);
+  }
+
+  function updateTotal() {
+    const names = [
+      "score-skill",
+      "score-creativity",
+      "score-responsibility",
+      "score-teamwork",
+      "score-discipline",
+      "score-motivation",
+      "score-learning"
+    ];
+    let total = 0;
+    names.forEach(function (name) {
+      const input = form.elements[name];
+      if (!input) return;
+      const value = Number(input.value);
+      if (Number.isFinite(value)) {
+        total += Math.min(10, Math.max(0, value));
+      }
+    });
+    document.getElementById("totalScore").textContent = total + " / 70";
+  }
+
+  function updateStorageStatus(savedAt) {
+    if (!savedAt) {
+      statusEl.textContent = "هیچ پیش‌نویس ذخیره‌شده‌ای نیست";
+      return;
+    }
+    statusEl.textContent = "آخرین ذخیره: " + new Date(savedAt).toLocaleString("fa-IR");
+  }
+
+  function collectData() {
+    const data = {};
+    form.querySelectorAll("[name]").forEach(function (el) {
+      if (el.disabled || el.type === "file") return;
+
+      if (el.type === "checkbox") {
+        if (el.checked) {
+          if (Array.isArray(data[el.name])) {
+            data[el.name].push(el.value);
+          } else if (data[el.name] !== undefined) {
+            data[el.name] = [data[el.name], el.value];
+          } else {
+            data[el.name] = el.value;
+          }
+        }
+      } else if (el.type === "radio") {
+        if (el.checked) data[el.name] = el.value;
+      } else {
+        data[el.name] = el.value;
+      }
+    });
+
+    data.signature = signatureCanvas.toDataURL("image/png");
+    return data;
+  }
+
+  function applyData(data) {
+    form.querySelectorAll("[name]").forEach(function (el) {
+      if (el.disabled || el.type === "file") return;
+
+      if (el.type === "checkbox") {
+        const value = data[el.name];
+        let values = [];
+        if (Array.isArray(value)) values = value;
+        else if (value !== undefined && value !== null && value !== "") values = [value];
+        el.checked = values.indexOf(el.value) !== -1;
+      } else if (el.type === "radio") {
+        el.checked = data[el.name] === el.value;
+      } else {
+        el.value = data[el.name] === undefined || data[el.name] === null ? "" : data[el.name];
+      }
+    });
+
+    if (data.signature) {
+      const img = new Image();
+      img.onload = function () {
+        signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+        signatureCtx.drawImage(img, 0, 0, signatureCanvas.width, signatureCanvas.height);
+      };
+      img.src = data.signature;
+    } else {
+      signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+    }
+
+    updateTotal();
+  }
+
+  function saveDraft(showToast) {
+    try {
+      const payload = {
+        savedAt: new Date().toISOString(),
+        data: collectData()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      updateStorageStatus(payload.savedAt);
+      if (showToast) toast("پیش‌نویس در حافظهٔ محلی ذخیره شد");
+    } catch (error) {
+      toast("ذخیره ممکن نشد؛ حافظهٔ محلی در دسترس نیست");
+    }
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const payload = JSON.parse(raw);
+      applyData(payload.data || {});
+      updateStorageStatus(payload.savedAt);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function clearSignature() {
+    signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+  }
+
+  function clearForm() {
+    if (!confirm("فرم و پیش‌نویس محلی پاک شود؟")) return;
+    form.reset();
+    clearSignature();
+    updateTotal();
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (error) {
+      // Ignore storage errors here.
+    }
+    updateStorageStatus(null);
+    toast("فرم پاک شد");
+  }
+
+  function showStep(step) {
+    document.querySelectorAll(".card").forEach(function (card) {
+      card.classList.toggle("hidden", String(card.getAttribute("data-step")) !== String(step));
+    });
+    document.querySelectorAll(".step-btn").forEach(function (button) {
+      button.classList.toggle("active", String(button.getAttribute("data-step")) === String(step));
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      saveDraft(false);
+    }, 400);
+  }
+
+  function exportJson() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      data: collectData()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "simora-interview-draft.json";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast("فایل JSON دانلود شد");
+  }
+
+  function importJson(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const data = parsed.data || parsed;
+        applyData(data);
+        saveDraft(false);
+        toast("داده‌ها بارگذاری شد");
+      } catch (error) {
+        toast("فایل JSON معتبر نیست");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function getPointerPosition(event) {
+    const rect = signatureCanvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left) * signatureCanvas.width / rect.width,
+      y: (event.clientY - rect.top) * signatureCanvas.height / rect.height
+    };
+  }
+
+  function startDrawing(event) {
+    drawing = true;
+    signatureCanvas.setPointerCapture(event.pointerId);
+    const point = getPointerPosition(event);
+    signatureCtx.beginPath();
+    signatureCtx.moveTo(point.x, point.y);
+    signatureCtx.lineTo(point.x + 0.1, point.y);
+    signatureCtx.stroke();
+  }
+
+  function draw(event) {
+    if (!drawing) return;
+    const point = getPointerPosition(event);
+    signatureCtx.lineTo(point.x, point.y);
+    signatureCtx.stroke();
+  }
+
+  function stopDrawing() {
+    drawing = false;
+  }
+
+  signatureCtx.lineWidth = 2;
+  signatureCtx.strokeStyle = "#111827";
+  signatureCtx.lineCap = "round";
+  signatureCtx.lineJoin = "round";
+
+  signatureCanvas.addEventListener("pointerdown", startDrawing);
+  signatureCanvas.addEventListener("pointermove", draw);
+  signatureCanvas.addEventListener("pointerup", stopDrawing);
+  signatureCanvas.addEventListener("pointercancel", stopDrawing);
+  signatureCanvas.addEventListener("pointerleave", stopDrawing);
+
+  document.querySelectorAll(".step-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+      showStep(button.getAttribute("data-step"));
+    });
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    saveDraft(true);
+  });
+  document.getElementById("saveBottomBtn").addEventListener("click", function () {
+    saveDraft(true);
+  });
+  document.getElementById("loadBtn").addEventListener("click", function () {
+    if (loadDraft()) toast("پیش‌نویس بارگذاری شد");
+    else toast("پیش‌نویس ذخیره‌شده‌ای وجود ندارد");
+  });
+  document.getElementById("clearBtn").addEventListener("click", clearForm);
+  document.getElementById("clearBottomBtn").addEventListener("click", clearForm);
+  document.getElementById("clearSignatureBtn").addEventListener("click", function () {
+    clearSignature();
+    toast("امضا پاک شد");
+  });
+  document.getElementById("exportBtn").addEventListener("click", exportJson);
+  document.getElementById("importFile").addEventListener("change", importJson);
+  document.getElementById("printBtn").addEventListener("click", function () {
+    window.print();
+  });
+  document.getElementById("printBottomBtn").addEventListener("click", function () {
+    window.print();
+  });
+
+  form.addEventListener("input", function () {
+    updateTotal();
+    scheduleSave();
+  });
+  form.addEventListener("change", function () {
+    updateTotal();
+    scheduleSave();
+  });
+
+  updateTotal();
+  if (loadDraft()) {
+    toast("پیش‌نویس محلی بازیابی شد");
+  } else {
+    updateStorageStatus(null);
+  }
+})();
+</script>
+</body>
+</html>
