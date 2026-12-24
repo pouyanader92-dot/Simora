@@ -96,6 +96,8 @@
   }
   .steps button:hover:not(.active) { background: #263241; color: #ffffff; }
   .steps button.active { background: var(--orange); color: #ffffff; font-weight: 700; }
+  .steps button:disabled { opacity: .45; cursor: not-allowed; }
+  .lock-hint { font-size: 12px; line-height: 1.9; color: #93a3b8; margin: 0 0 14px; }
 
   .sidebar .actions { display: grid; gap: 8px; margin-top: 18px; }
   .actions button, .actions .file-label {
@@ -293,6 +295,7 @@
       <button class="step-btn" data-step="5">۵. موضوعات اضافی</button>
       <button class="step-btn" data-step="6">۶. نتیجه نهایی</button>
     </nav>
+    <p class="lock-hint" id="lockHint">مراحل به ترتیب باز می‌شوند؛ اول مرحله ۱ را کامل کنید.</p>
 
     <div class="actions">
       <button class="primary" id="saveBtn" type="button">ذخیره در دیتابیس</button>
@@ -516,7 +519,7 @@
 
       <section class="card hidden" data-step="bank">
         <h1>بانک سؤال تخصصی</h1>
-        <p class="subtitle">مهارت و سطح را انتخاب کنید و سؤال‌های موردنظر را به مصاحبه اضافه کنید.</p>
+        <p class="subtitle">برای هر مهارت ۳۰۰ سؤال هست (۱۰۰ آسان، ۱۰۰ متوسط، ۱۰۰ سخت). سؤال‌ها پس از کامل شدن مرحله ۱ و بر اساس مهارت‌های انتخاب‌شده لود می‌شوند؛ مهارت و سطح را انتخاب کنید و سؤال‌های موردنظر را به مصاحبه اضافه کنید.</p>
         <input type="hidden" name="asked">
 
         <div class="grid2 no-print">
@@ -733,7 +736,9 @@
   const LEVELS = { easy: "آسان", medium: "متوسط", hard: "سخت" };
   const bankSkill = document.getElementById("bankSkill");
   const bankLevel = document.getElementById("bankLevel");
-  let bank = null;
+  const bankCache = {};   // "skill/level" -> سؤال‌های لودشده از سرور
+  let bankLoading = false;
+  let bankError = "";
   let asked = [];
 
   function skillName(value) {
@@ -750,19 +755,19 @@
     return button;
   }
 
-  // مهارت‌های تیک‌خورده اول فهرست می‌آیند
+  // فقط مهارت‌های انتخاب‌شده در مرحله ۱ در بانک سؤال می‌آیند
   function fillSkills() {
-    const boxes = Array.from(form.querySelectorAll('input[name="skill"]'));
+    const checked = Array.from(form.querySelectorAll('input[name="skill"]:checked'));
     const previous = bankSkill.value;
     bankSkill.textContent = "";
-    boxes.filter(function (b) { return b.checked; }).concat(boxes.filter(function (b) { return !b.checked; }))
-      .forEach(function (b) {
-        bankSkill.add(new Option((b.checked ? "✓ " : "") + skillName(b.value), b.value));
-      });
-    // انتخاب قبلی فقط وقتی حفظ می‌شود که تیک‌خورده باشد یا هیچ مهارتی تیک نخورده باشد
-    const keep = boxes.some(function (b) { return b.value === previous && b.checked; }) ||
-      !boxes.some(function (b) { return b.checked; });
-    if (previous && keep) bankSkill.value = previous;
+    if (!checked.length) {
+      bankSkill.add(new Option("ابتدا در مرحله ۱ مهارت انتخاب کنید", ""));
+      return;
+    }
+    checked.forEach(function (b) {
+      bankSkill.add(new Option(skillName(b.value), b.value));
+    });
+    if (checked.some(function (b) { return b.value === previous; })) bankSkill.value = previous;
   }
 
   function isAsked(question) {
@@ -770,12 +775,36 @@
   }
 
   function questions() {
-    return bank ? bank[bankSkill.value][bankLevel.value] : [];
+    return bankCache[bankSkill.value + "/" + bankLevel.value] || [];
+  }
+
+  // سؤال‌های مهارت و سطح انتخاب‌شده فقط بعد از کامل شدن مرحله ۱ لود می‌شوند
+  async function loadQuestions(force) {
+    if (!stepComplete("1") || !bankSkill.value) return;
+    const key = bankSkill.value + "/" + bankLevel.value;
+    if (bankCache[key] || bankLoading || (bankError && !force)) return;
+    bankLoading = true;
+    bankError = "";
+    renderQuestions();
+    try {
+      const data = await api("GET", "/questions/" + bankSkill.value + "/" + bankLevel.value);
+      bankCache[key] = Array.isArray(data) ? data : [];
+    } catch (error) {
+      bankError = error.message;
+    } finally {
+      bankLoading = false;
+      renderQuestions();
+    }
   }
 
   function renderQuestions() {
     const list = document.getElementById("bankList");
-    list.textContent = bank ? "" : "در حال دریافت سؤال‌ها…";
+    if (!stepComplete("1")) list.textContent = "برای دیدن سؤال‌ها اول مرحله ۱ را کامل کنید (نام، شماره تماس و حداقل یک مهارت).";
+    else if (!bankSkill.value) list.textContent = "در مرحله ۱ حداقل یک مهارت انتخاب کنید.";
+    else if (bankLoading) list.textContent = "در حال دریافت سؤال‌ها…";
+    else if (questions().length) list.textContent = "";
+    else if (bankError) list.textContent = bankError;
+    else list.textContent = "سؤالی برای این مهارت و سطح پیدا نشد.";
     questions().forEach(function (question) {
       const item = document.createElement("li");
       item.append(question);
@@ -836,23 +865,118 @@
     while (picked.length < 3 && pool.length) {
       picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
-    if (bank) addQuestions(picked);
+    if (picked.length) addQuestions(picked);
+    else loadQuestions(true);
   }
 
   function renderBank() {
-    try { asked = JSON.parse(form.elements.asked.value || "[]"); } catch (error) { asked = []; }
+    try {
+      const parsed = JSON.parse(form.elements.asked.value || "[]");
+      asked = Array.isArray(parsed) ? parsed.filter(function (item) {
+        return item && typeof item.q === "string";
+      }) : [];
+    } catch (error) { asked = []; }
     fillSkills();
     renderAsked();
     renderQuestions();
+    updateStepLocks();
+  }
+
+  // ---------- قفل مراحل ----------
+  // هر مرحله فقط وقتی باز می‌شود که مرحله‌های قبلی کامل شده باشند.
+  const STEP_NAMES = {
+    "1": "مرحله ۱", "2": "مرحله ۲", "3": "مرحله ۳",
+    "bank": "بانک سؤال", "4": "مرحله ۴", "5": "مرحله ۵", "6": "مرحله ۶"
+  };
+  // پیش‌نیاز هر مرحله
+  const STEP_REQUIRES = {
+    "1": [], "2": ["1"], "bank": ["1"], "3": ["1", "2"],
+    "4": ["1", "2", "3", "bank"], "5": ["1", "2", "3", "bank", "4"],
+    "6": ["1", "2", "3", "bank", "4", "5"]
+  };
+
+  function fieldValue(name) {
+    const el = form.elements[name];
+    return el && typeof el.value === "string" ? el.value.trim() : "";
+  }
+  function radioValue(name) {
+    const el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+
+  function stepComplete(step) {
+    if (step === "1") {
+      return Boolean(fieldValue("candidateName") && fieldValue("phone") &&
+        form.querySelector('input[name="skill"]:checked'));
+    }
+    if (step === "2") {
+      return Boolean(fieldValue("q1") && fieldValue("q2") && radioValue("q3") &&
+        radioValue("q4") && radioValue("q5") && fieldValue("intro"));
+    }
+    if (step === "3") {
+      return Boolean(fieldValue("q6") && fieldValue("q7") && fieldValue("q8") &&
+        radioValue("availability") && fieldValue("teamExperience"));
+    }
+    if (step === "bank") return asked.length > 0;
+    if (step === "4") {
+      return SCORES.every(function (name) {
+        const n = Number(fieldValue("score-" + name));
+        return n >= 1 && n <= 10;
+      });
+    }
+    if (step === "5") {
+      return Boolean(fieldValue("topic1") || fieldValue("topic2") ||
+        fieldValue("topic3") || fieldValue("topic4") || fieldValue("notes"));
+    }
+    if (step === "6") {
+      return Boolean(radioValue("result") && fieldValue("interviewerName") &&
+        fieldValue("signatureDate"));
+    }
+    return true;
+  }
+
+  function stepUnlocked(step) {
+    return (STEP_REQUIRES[step] || []).every(stepComplete);
+  }
+
+  function lockReason(step) {
+    const missing = (STEP_REQUIRES[step] || []).filter(function (s) { return !stepComplete(s); });
+    return missing.length
+      ? "برای باز شدن " + STEP_NAMES[step] + " اول " + STEP_NAMES[missing[0]] + " را کامل کنید."
+      : "";
+  }
+
+  function updateStepLocks() {
+    document.querySelectorAll(".step-btn").forEach(function (button) {
+      const step = button.getAttribute("data-step");
+      if (!button.dataset.label) button.dataset.label = button.textContent.trim();
+      const unlocked = stepUnlocked(step);
+      button.disabled = !unlocked;
+      button.title = unlocked ? "" : lockReason(step);
+      button.textContent = (!unlocked ? "🔒 " : stepComplete(step) ? "✓ " : "") + button.dataset.label;
+    });
+    const order = ["1", "bank", "2", "3", "4", "5", "6"];
+    const next = order.find(function (s) { return !stepComplete(s); });
+    document.getElementById("lockHint").textContent = next
+      ? "مراحل به ترتیب باز می‌شوند؛ الان نوبت " + STEP_NAMES[next] + " است."
+      : "همه مراحل کامل شده‌اند؛ فرم آماده ذخیره است.";
   }
 
   // تغییر فیلترها تغییرِ رکورد حساب نمی‌شود
   [bankSkill, bankLevel].forEach(function (el) {
     el.addEventListener("input", function (event) { event.stopPropagation(); });
-    el.addEventListener("change", function (event) { event.stopPropagation(); renderQuestions(); });
+    el.addEventListener("change", function (event) {
+      event.stopPropagation();
+      renderQuestions();
+      loadQuestions(true);
+    });
   });
   form.querySelectorAll('input[name="skill"]').forEach(function (box) {
-    box.addEventListener("change", function () { fillSkills(); renderQuestions(); });
+    box.addEventListener("change", function () {
+      fillSkills();
+      renderQuestions();
+      loadQuestions(true);
+    });
   });
 
   function writeDraft() {
@@ -1050,6 +1174,7 @@
   }
 
   async function logout() {
+    if (saving) return toast("در حال ذخیره است؛ چند لحظه صبر کنید");
     if (dirty && !confirm("تغییرات ذخیره‌نشده پاک می‌شود. خارج می‌شوید؟")) return;
     try {
       await api("POST", "/logout");
@@ -1062,6 +1187,10 @@
   }
 
   function showStep(step) {
+    if (step !== "list" && !stepUnlocked(step)) {
+      toast(lockReason(step));
+      return;
+    }
     document.querySelectorAll(".card").forEach(function (card) {
       card.classList.toggle("hidden", card.getAttribute("data-step") !== step);
     });
@@ -1069,6 +1198,7 @@
       button.classList.toggle("active", button.getAttribute("data-step") === step);
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (step === "bank") loadQuestions(true);
   }
 
   function exportJson() {
@@ -1085,6 +1215,7 @@
   function importJson(event) {
     const file = event.target.files && event.target.files[0];
     event.target.value = "";
+    if (saving) return toast("در حال ذخیره است؛ چند لحظه صبر کنید");
     if (!file || !confirmDiscard()) return;
     file.text().then(function (text) {
       const parsed = JSON.parse(text);
@@ -1099,6 +1230,15 @@
     version += 1;
     updateTotal();
     updateStatus();
+    updateStepLocks();
+    // به محض کامل شدن مرحله ۱، سؤال‌های مهارت انتخاب‌شده لود می‌شوند
+    if (stepComplete("1")) loadQuestions();
+    // اگر مرحله فعلی قفل شده باشد، به اولین مرحله ناتمام برگرد
+    const active = document.querySelector(".step-btn.active");
+    if (active && !stepUnlocked(active.getAttribute("data-step"))) {
+      const order = ["1", "bank", "2", "3", "4", "5", "6"];
+      showStep(order.find(function (s) { return stepUnlocked(s) && !stepComplete(s); }) || "1");
+    }
     clearTimeout(draftTimer);
     draftTimer = setTimeout(writeDraft, 400);
   }
@@ -1166,8 +1306,8 @@
   renderBank();
   updateTotal();
   updateStatus();
-  api("GET", "/questions").then(function (data) { bank = data; renderQuestions(); })
-    .catch(function (error) { toast(error.message); });
+  updateStepLocks();
+  if (stepComplete("1")) loadQuestions();
 
   // تا مشخص شدن محل ذخیره، دکمه‌ها غیرفعال می‌مانند
   const storageButtons = ["saveBtn", "saveBottomBtn", "listBtn"].map(function (id) { return document.getElementById(id); });

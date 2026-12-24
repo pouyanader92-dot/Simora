@@ -24,6 +24,12 @@ const SECRET = crypto.randomBytes(32);
 const app = express();
 app.set('trust proxy', 1); // Render پشت پراکسی است
 app.use(express.json({ limit: '90kb' }));
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  next();
+});
 
 /* ---------- ورود ---------- */
 const sign = (v) => crypto.createHmac('sha256', SECRET).update(v).digest('base64url');
@@ -149,8 +155,27 @@ api.use((req, res, next) => {
 
 api.get('/config', (req, res) => res.json({ storage: STORAGE }));
 
-// بانک سؤال فقط بعد از ورود در دسترس است
-api.get('/questions', (req, res) => res.json(require('./views/questions.json')));
+// بانک سؤال فقط بعد از ورود در دسترس است و برای هر مهارت ۳۰۰ سؤال دارد
+// (۱۰۰ آسان، ۱۰۰ متوسط، ۱۰۰ سخت). سؤال‌ها مهارت‌به‌مهارت فرستاده می‌شوند
+// تا کل بانک ۴۵۰۰ سؤالی یکجا لود نشود.
+const QUESTIONS = require('./views/questions.json');
+const LEVELS = ['easy', 'medium', 'hard'];
+
+api.get('/questions', (req, res) => {
+  const counts = {};
+  for (const [skill, levels] of Object.entries(QUESTIONS)) {
+    counts[skill] = Object.fromEntries(LEVELS.map((level) => [level, (levels[level] || []).length]));
+  }
+  res.json(counts);
+});
+
+api.get('/questions/:skill/:level', (req, res) => {
+  const { skill, level } = req.params;
+  if (!Object.hasOwn(QUESTIONS, skill) || !LEVELS.includes(level)) {
+    return res.status(404).json({ error: 'این مهارت یا سطح سؤال وجود ندارد' });
+  }
+  res.json(QUESTIONS[skill][level]);
+});
 
 const route = (handler) => (req, res, next) => handler(req, res).catch(next);
 
