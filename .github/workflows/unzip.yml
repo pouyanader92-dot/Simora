@@ -1,0 +1,41 @@
+name: unzip-update
+
+on:
+  push:
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip and commit
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=( *.zip )
+          [ ${#zips[@]} -eq 0 ] && exit 0
+          for zip in "${zips[@]}"; do
+            tmp=$(mktemp -d)
+            unzip -q "$zip" -d "$tmp"
+            src="$tmp"
+            # if everything is inside one folder, use its contents
+            items=( "$tmp"/* )
+            if [ ${#items[@]} -eq 1 ] && [ -d "${items[0]}" ]; then src="${items[0]}"; fi
+            rm -rf "$src/.github"
+            cp -a "$src"/. .
+            rm "$zip"
+          done
+          # the old page is replaced by views/app.html
+          if [ -f views/app.html ]; then rm -f public/index.html; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply update from zip"
+          git push
