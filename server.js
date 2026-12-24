@@ -149,6 +149,9 @@ api.use((req, res, next) => {
 
 api.get('/config', (req, res) => res.json({ storage: STORAGE }));
 
+// بانک سؤال فقط بعد از ورود در دسترس است
+api.get('/questions', (req, res) => res.json(require('./views/questions.json')));
+
 const route = (handler) => (req, res, next) => handler(req, res).catch(next);
 
 // فقط شناسه‌هایی که در فهرست هستند قابل خواندن/تغییرند.

@@ -212,6 +212,13 @@
   .table-wrap .btn { padding: 6px 12px; margin-left: 6px; }
   .print-text { display: none; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; }
 
+  .field select { font: inherit; }
+  .bank-list { display: grid; gap: 8px; padding-right: 26px; }
+  .bank-list li { line-height: 1.9; }
+  .bank-list .btn, .asked-head .btn { padding: 3px 10px; font-size: 12px; margin-right: 8px; }
+  .asked { margin-top: 12px; }
+  .asked-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 8px; font-size: 14px; }
+
   .toast {
     position: fixed;
     left: 50%;
@@ -281,6 +288,7 @@
       <button class="step-btn active" data-step="1">۱. اطلاعات کاندید</button>
       <button class="step-btn" data-step="2">۲. سؤالات مصاحبه</button>
       <button class="step-btn" data-step="3">۳. سؤالات تکمیلی</button>
+      <button class="step-btn" data-step="bank">بانک سؤال تخصصی</button>
       <button class="step-btn" data-step="4">۴. ارزیابی و امتیاز</button>
       <button class="step-btn" data-step="5">۵. موضوعات اضافی</button>
       <button class="step-btn" data-step="6">۶. نتیجه نهایی</button>
@@ -506,6 +514,36 @@
         </div>
       </section>
 
+      <section class="card hidden" data-step="bank">
+        <h1>بانک سؤال تخصصی</h1>
+        <p class="subtitle">مهارت و سطح را انتخاب کنید و سؤال‌های موردنظر را به مصاحبه اضافه کنید.</p>
+        <input type="hidden" name="asked">
+
+        <div class="grid2 no-print">
+          <div class="field">
+            <label for="bankSkill">مهارت</label>
+            <select id="bankSkill"></select>
+          </div>
+          <div class="field">
+            <label for="bankLevel">درجه سختی</label>
+            <select id="bankLevel">
+              <option value="easy">آسان</option>
+              <option value="medium">متوسط</option>
+              <option value="hard">سخت</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions-bar no-print">
+          <button class="btn" id="randomBtn" type="button">افزودن ۳ سؤال تصادفی</button>
+        </div>
+        <ol class="bank-list no-print" id="bankList"></ol>
+
+        <div class="section">
+          <h2>سؤال‌های پرسیده‌شده و پاسخ‌ها</h2>
+          <div id="askedList"></div>
+        </div>
+      </section>
+
       <section class="card hidden" data-step="4">
         <h1>۴. ارزیابی و امتیاز</h1>
         <p class="subtitle">امتیاز هر معیار از ۱ تا ۱۰؛ امتیاز کل تا ۷۰ به‌صورت خودکار محاسبه می‌شود.</p>
@@ -688,7 +726,134 @@
       else el.value = value || "";
     });
     updateTotal();
+    renderBank();
   }
+
+  // ---------- بانک سؤال ----------
+  const LEVELS = { easy: "آسان", medium: "متوسط", hard: "سخت" };
+  const bankSkill = document.getElementById("bankSkill");
+  const bankLevel = document.getElementById("bankLevel");
+  let bank = null;
+  let asked = [];
+
+  function skillName(value) {
+    const box = form.querySelector('input[name="skill"][value="' + value + '"]');
+    return box ? box.parentNode.textContent.trim() : value;
+  }
+
+  function makeButton(text, className, handler) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = text;
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  // مهارت‌های تیک‌خورده اول فهرست می‌آیند
+  function fillSkills() {
+    const boxes = Array.from(form.querySelectorAll('input[name="skill"]'));
+    const previous = bankSkill.value;
+    bankSkill.textContent = "";
+    boxes.filter(function (b) { return b.checked; }).concat(boxes.filter(function (b) { return !b.checked; }))
+      .forEach(function (b) {
+        bankSkill.add(new Option((b.checked ? "✓ " : "") + skillName(b.value), b.value));
+      });
+    // انتخاب قبلی فقط وقتی حفظ می‌شود که تیک‌خورده باشد یا هیچ مهارتی تیک نخورده باشد
+    const keep = boxes.some(function (b) { return b.value === previous && b.checked; }) ||
+      !boxes.some(function (b) { return b.checked; });
+    if (previous && keep) bankSkill.value = previous;
+  }
+
+  function isAsked(question) {
+    return asked.some(function (item) { return item.q === question; });
+  }
+
+  function questions() {
+    return bank ? bank[bankSkill.value][bankLevel.value] : [];
+  }
+
+  function renderQuestions() {
+    const list = document.getElementById("bankList");
+    list.textContent = bank ? "" : "در حال دریافت سؤال‌ها…";
+    questions().forEach(function (question) {
+      const item = document.createElement("li");
+      item.append(question);
+      const button = makeButton(isAsked(question) ? "اضافه شد" : "افزودن", "btn", function () { addQuestions([question]); });
+      button.disabled = isAsked(question);
+      item.appendChild(button);
+      list.appendChild(item);
+    });
+  }
+
+  function storeAsked() {
+    form.elements.asked.value = asked.length ? JSON.stringify(asked) : "";
+  }
+
+  function renderAsked() {
+    const list = document.getElementById("askedList");
+    list.textContent = asked.length ? "" : "هنوز سؤالی اضافه نشده است.";
+    asked.forEach(function (item, index) {
+      const box = document.createElement("div");
+      box.className = "field asked";
+      const head = document.createElement("div");
+      head.className = "asked-head";
+      const title = document.createElement("span");
+      title.textContent = skillName(item.skill) + " (" + LEVELS[item.level] + "): " + item.q;
+      head.append(title, makeButton("حذف", "btn danger no-print", function () {
+        if (item.answer && !confirm("این سؤال و پاسخش حذف شود؟")) return;
+        asked.splice(index, 1);
+        storeAsked();
+        renderAsked();
+        renderQuestions();
+        onChange();
+      }));
+      const answer = document.createElement("textarea");
+      answer.value = item.answer;
+      answer.setAttribute("aria-label", "پاسخ: " + item.q);
+      answer.placeholder = "پاسخ کاندید / یادداشت مصاحبه‌گر";
+      // این تابع پیش از onChange فرم اجرا می‌شود
+      answer.addEventListener("input", function () { item.answer = answer.value; storeAsked(); });
+      box.append(head, answer);
+      list.appendChild(box);
+    });
+  }
+
+  function addQuestions(list) {
+    if (!list.length) return toast("همهٔ سؤال‌های این سطح اضافه شده‌اند");
+    list.forEach(function (question) {
+      asked.push({ skill: bankSkill.value, level: bankLevel.value, q: question, answer: "" });
+    });
+    storeAsked();
+    renderAsked();
+    renderQuestions();
+    onChange();
+  }
+
+  function addRandom() {
+    const pool = questions().filter(function (q) { return !isAsked(q); });
+    const picked = [];
+    while (picked.length < 3 && pool.length) {
+      picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    if (bank) addQuestions(picked);
+  }
+
+  function renderBank() {
+    try { asked = JSON.parse(form.elements.asked.value || "[]"); } catch (error) { asked = []; }
+    fillSkills();
+    renderAsked();
+    renderQuestions();
+  }
+
+  // تغییر فیلترها تغییرِ رکورد حساب نمی‌شود
+  [bankSkill, bankLevel].forEach(function (el) {
+    el.addEventListener("input", function (event) { event.stopPropagation(); });
+    el.addEventListener("change", function (event) { event.stopPropagation(); renderQuestions(); });
+  });
+  form.querySelectorAll('input[name="skill"]').forEach(function (box) {
+    box.addEventListener("change", function () { fillSkills(); renderQuestions(); });
+  });
 
   function writeDraft() {
     clearTimeout(draftTimer);
@@ -874,8 +1039,7 @@
       if (currentId === candidate.id) {
         currentId = null;
         dirty = false;
-        form.reset();
-        updateTotal();
+        applyData({});
         removeDraft();
         updateStatus();
       }
@@ -944,6 +1108,7 @@
   document.querySelectorAll(".step-btn").forEach(function (button) {
     button.addEventListener("click", function () { showStep(button.getAttribute("data-step")); });
   });
+  on("randomBtn", addRandom);
   on("saveBtn", save);
   on("saveBottomBtn", save);
   on("newBtn", newCandidate);
@@ -998,8 +1163,11 @@
       toast("پیش‌نویس بازیابی شد");
     }
   } catch (error) { /* پیش‌نویس خراب یا در دسترس نیست */ }
+  renderBank();
   updateTotal();
   updateStatus();
+  api("GET", "/questions").then(function (data) { bank = data; renderQuestions(); })
+    .catch(function (error) { toast(error.message); });
 
   // تا مشخص شدن محل ذخیره، دکمه‌ها غیرفعال می‌مانند
   const storageButtons = ["saveBtn", "saveBottomBtn", "listBtn"].map(function (id) { return document.getElementById(id); });
