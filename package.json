@@ -4,6 +4,7 @@
   "private": true,
   "description": "فرم مصاحبه و ارزیابی اعضا — سیمورا",
   "main": "server.js",
+  "engines": { "node": ">=18" },
   "scripts": {
     "start": "node server.js"
   },
