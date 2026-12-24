@@ -650,8 +650,8 @@
   }
 
   function updateStatus() {
-    if (dirty) statusEl.textContent = "تغییرات هنوز در دیتابیس ذخیره نشده";
-    else statusEl.textContent = currentId ? "ذخیره‌شده در دیتابیس" : "کاندید جدید";
+    if (dirty) statusEl.textContent = "تغییرات هنوز ذخیره نشده";
+    else statusEl.textContent = currentId ? "ذخیره شده" : "کاندید جدید";
   }
 
   function updateTotal() {
@@ -700,7 +700,48 @@
     try { localStorage.removeItem(DRAFT_KEY); } catch (error) { /* مهم نیست */ }
   }
 
+  let storage = "jsonbin"; // از سرور پرسیده می‌شود
+
+  // حالت بدون دیتابیس: همان عملیات روی حافظهٔ مرورگر
+  const STORE_KEY = "simora-candidates-v1";
+  function localApi(method, url, body) {
+    const records = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    const id = url.split("/")[2];
+    const index = records.findIndex(function (r) { return r.id === id; });
+    if (id && index === -1) {
+      const missing = new Error("این کاندید پیدا نشد");
+      missing.status = 404;
+      throw missing;
+    }
+    if (method === "GET") {
+      if (id) return records[index].data;
+      return records.map(function (r) {
+        return {
+          id: r.id,
+          name: r.data.candidateName || "",
+          date: r.data.interviewDate || "",
+          result: r.data.result || "",
+          total: SCORES.reduce(function (sum, n) { return sum + (Number(r.data["score-" + n]) || 0); }, 0)
+        };
+      });
+    }
+    let savedId = id;
+    if (method === "DELETE") records.splice(index, 1);
+    else if (method === "PUT") records[index].data = body.data;
+    else {
+      savedId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      records.unshift({ id: savedId, data: body.data });
+    }
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(records));
+    } catch (error) {
+      throw new Error("مرورگر اجازهٔ ذخیره نداد یا حافظه پر است");
+    }
+    return { id: savedId };
+  }
+
   async function api(method, url, body) {
+    if (storage === "browser" && url.indexOf("/candidates") === 0) return localApi(method, url, body);
     let response;
     try {
       response = await fetch("/api" + url, {
@@ -745,7 +786,7 @@
       dirty = version !== savedVersion;
       writeDraft();
       updateStatus();
-      toast("در دیتابیس ذخیره شد");
+      toast("ذخیره شد");
     } catch (error) {
       if (error.status === 404) {
         currentId = null;
@@ -939,8 +980,15 @@
   function writeDraftIfDirty() { if (dirty) writeDraft(); }
 
   try {
+    let draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    // پیش‌نویس نسخهٔ قبلی فرم به‌عنوان تغییر ذخیره‌نشده منتقل می‌شود
+    const old = JSON.parse(localStorage.getItem("simora-interview-form-v1"));
+    if (!draft && old) {
+      draft = { id: null, dirty: true, data: old.data || {} };
+      delete draft.data.signature;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    }
     localStorage.removeItem("simora-interview-form-v1");
-    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
     if (draft) {
       currentId = draft.id;
       dirty = draft.dirty;
@@ -950,6 +998,20 @@
   } catch (error) { /* پیش‌نویس خراب یا در دسترس نیست */ }
   updateTotal();
   updateStatus();
+
+  // تا مشخص شدن محل ذخیره، دکمه‌ها غیرفعال می‌مانند
+  const storageButtons = ["saveBtn", "saveBottomBtn", "listBtn"].map(function (id) { return document.getElementById(id); });
+  storageButtons.forEach(function (b) { b.disabled = true; });
+  api("GET", "/config").then(function (config) {
+    storage = config.storage;
+    storageButtons.forEach(function (b) { b.disabled = false; });
+    if (storage === "browser") {
+      document.getElementById("saveBtn").textContent = "ذخیرهٔ کاندید";
+      document.getElementById("saveBottomBtn").textContent = "ذخیرهٔ کاندید";
+      document.querySelector(".storage").textContent = "کاندیداها فقط در مرورگر همین دستگاه ذخیره می‌شوند. برای پشتیبان، «دانلود JSON» بگیرید.";
+      updateStatus();
+    }
+  }).catch(function (error) { toast(error.message); });
 })();
 </script>
 </body>

@@ -1,28 +1,17 @@
 # فرم مصاحبه و ارزیابی اعضا — سیمورا
 
-فرم ۶ مرحله‌ای با ورود با رمز عبور و ذخیره در JSONBin.
+فرم ۶ مرحله‌ای با ورود با رمز عبور و ذخیره در مرورگر یا JSONBin.
 
-## راه‌اندازی JSONBin
-1. در jsonbin.io یک bin **خصوصی** (Private) با این محتوا بسازید: `{"candidates":[]}`
-2. شناسهٔ bin و Master Key را بردارید.
+## تنظیمات
+همه‌چیز در `config.js` است و به تنظیم سرور نیازی نیست.
 
-هر کاندید در یک bin جدا ذخیره می‌شود و bin بالا فقط فهرست است.
+- بدون کلید JSONBin: کاندیداها در مرورگر همان دستگاه ذخیره می‌شوند.
+- با JSONBin: یک bin خصوصی با محتوای `{"candidates":[]}` بسازید و `jsonbinMasterKey` و `jsonbinBinId` را پر کنید. **فقط در ریپوی خصوصی.**
 
-## متغیرهای محیطی
-| نام | مقدار |
-|---|---|
-| `APP_PASSWORD` | رمز ورود (بلند و غیرقابل حدس) |
-| `JSONBIN_MASTER_KEY` | Master Key |
-| `JSONBIN_BIN_ID` | شناسهٔ bin فهرست |
-
-## Render
-- Build Command: `npm install`
-- Start Command: `npm start`
-- متغیرها را در بخش Environment وارد کنید. آن‌ها را در GitHub نگذارید.
+متغیرهای محیطی `APP_PASSWORD`، `JSONBIN_MASTER_KEY` و `JSONBIN_BIN_ID` در صورت وجود مقدم‌اند.
 
 ## اجرای محلی
-فایل `.env.example` را با نام `.env` کپی و پر کنید، سپس `npm install` و `npm start`
-(خواندن `.env` به Node 20.12 یا جدیدتر نیاز دارد).
+`npm install` و سپس `npm start`.
 
 ## محدودیت‌ها
 - یک رمز مشترک برای همهٔ مصاحبه‌گرها.

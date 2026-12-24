@@ -5,18 +5,21 @@ const crypto = require('crypto');
 // برای اجرای محلی؛ روی Render متغیرها از تنظیمات سرویس می‌آیند.
 try { process.loadEnvFile(path.join(__dirname, '.env')); } catch { /* فایل .env اختیاری است */ }
 
-const { APP_PASSWORD, JSONBIN_MASTER_KEY, JSONBIN_BIN_ID } = process.env;
-const missing = ['APP_PASSWORD', 'JSONBIN_MASTER_KEY', 'JSONBIN_BIN_ID'].filter((k) => !process.env[k]);
-if (missing.length) {
-  console.error('متغیرهای محیطی تنظیم نشده‌اند: ' + missing.join(', '));
+const config = require('./config');
+const APP_PASSWORD = process.env.APP_PASSWORD || config.password;
+const JSONBIN_MASTER_KEY = process.env.JSONBIN_MASTER_KEY || config.jsonbinMasterKey;
+const JSONBIN_BIN_ID = process.env.JSONBIN_BIN_ID || config.jsonbinBinId;
+const STORAGE = JSONBIN_MASTER_KEY && JSONBIN_BIN_ID ? 'jsonbin' : 'browser';
+if (!APP_PASSWORD) {
+  console.error('رمز ورود در config.js تنظیم نشده است');
   process.exit(1);
 }
 
 const PORT = process.env.PORT || 3000;
 const API = process.env.JSONBIN_URL || 'https://api.jsonbin.io/v3';
 const SESSION_MS = 12 * 60 * 60 * 1000;
-// با عوض شدن رمز، همه‌ی ورودهای قبلی باطل می‌شوند.
-const SECRET = crypto.createHash('sha256').update(APP_PASSWORD + '\n' + JSONBIN_MASTER_KEY).digest();
+// با هر راه‌اندازی مجدد سرور، ورودهای قبلی باطل می‌شوند.
+const SECRET = crypto.randomBytes(32);
 
 const app = express();
 app.set('trust proxy', 1); // Render پشت پراکسی است
@@ -51,7 +54,8 @@ app.post('/api/login', (req, res) => {
   if (!entry || entry.until < now) entry = { count: 0, until: now + 15 * 60 * 1000 };
   if (entry.count >= 8) return res.status(429).json({ error: 'تلاش زیاد بود؛ چند دقیقه بعد امتحان کنید' });
 
-  if (!crypto.timingSafeEqual(hash(req.body?.password ?? ''), hash(APP_PASSWORD))) {
+  const expected = APP_PASSWORD.startsWith('sha256:') ? Buffer.from(APP_PASSWORD.slice(7), 'hex') : hash(APP_PASSWORD);
+  if (!crypto.timingSafeEqual(hash(req.body?.password ?? ''), expected)) {
     entry.count += 1;
     attempts.set(req.ip, entry);
     return res.status(401).json({ error: 'رمز عبور اشتباه است' });
@@ -142,6 +146,8 @@ api.use((req, res, next) => {
   if (!isLoggedIn(req)) return res.status(401).json({ error: 'دوباره وارد شوید' });
   next();
 });
+
+api.get('/config', (req, res) => res.json({ storage: STORAGE }));
 
 const route = (handler) => (req, res, next) => handler(req, res).catch(next);
 
