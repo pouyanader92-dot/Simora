@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرم مصاحبه و ارزیابی اعضا — سیمورا</title>
+<style>
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/Vazirmatn-Regular.ttf") format("truetype");
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/Vazirmatn-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/Vazirmatn-Bold.ttf") format("truetype");
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/Vazirmatn-ExtraBold.ttf") format("truetype");
+    font-weight: 800;
+  }
+
+  :root {
+    --orange: #ed6123;
+    --ink: #14181f;
+    --muted: #5b6472;
+    --line: #d7dbe2;
+    --soft: #f4f6f9;
+    --card: #ffffff;
+    --dark: #111827;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+    background: #eef1f5;
+    color: var(--ink);
+  }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+
+  .topbar {
+    background: var(--dark);
+    color: #ffffff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 46px; height: 46px; display: block; }
+  .brand strong { display: block; font-size: 18px; line-height: 1.2; letter-spacing: .06em; }
+  .brand span { display: block; font-size: 12px; color: #cbd5e1; }
+  .topbar .status { font-size: 12px; color: #cbd5e1; text-align: left; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: calc(100vh - 74px);
+  }
+
+  .sidebar {
+    background: #1b2430;
+    color: #ffffff;
+    padding: 20px;
+    position: sticky;
+    top: 74px;
+    height: calc(100vh - 74px);
+    overflow: auto;
+  }
+  .sidebar h2 {
+    font-size: 13px;
+    color: #93a3b8;
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+  .steps { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 6px; }
+  .steps button {
+    width: 100%;
+    text-align: right;
+    background: transparent;
+    border: 0;
+    color: #cbd5e1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .steps button:hover:not(.active) { background: #263241; color: #ffffff; }
+  .steps button.active { background: var(--orange); color: #ffffff; font-weight: 700; }
+  .steps button:disabled { opacity: .45; cursor: not-allowed; }
+  .lock-hint { font-size: 12px; line-height: 1.9; color: #93a3b8; margin: 0 0 14px; }
+
+  .sidebar .actions { display: grid; gap: 8px; margin-top: 18px; }
+  .actions button, .actions .file-label {
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    background: #263241;
+    color: #ffffff;
+    text-align: center;
+  }
+  .actions button.primary { background: var(--orange); }
+  .actions button.danger { background: #7f1d1d; }
+  .actions .file-label { display: block; }
+  .storage {
+    margin-top: 18px;
+    padding: 12px;
+    background: #111827;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #cbd5e1;
+  }
+  .storage strong { color: #ffffff; }
+
+  .main { padding: 24px; max-width: 1100px; width: 100%; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(17, 24, 39, .06);
+  }
+  .card.hidden { display: none; }
+  .card h1 { font-size: 24px; margin: 0 0 6px; }
+  .card .subtitle { color: var(--muted); margin: 0 0 18px; }
+
+  .section { margin-top: 22px; }
+  .section > h2 {
+    font-size: 17px;
+    margin: 0 0 10px;
+    padding: 10px 14px;
+    background: var(--soft);
+    border-right: 5px solid var(--orange);
+    border-radius: 8px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .field label { display: block; font-size: 13px; color: #333; margin-bottom: 8px; }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    border: 1px solid #b9c0cc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    background: #ffffff;
+  }
+  .field textarea { min-height: 80px; resize: vertical; }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .checkbox-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; }
+  .check input { width: 18px; height: 18px; accent-color: var(--orange); }
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cat { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .cat .check { font-weight: 700; }
+  .cat small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+  .skill-group { margin-top: 14px; }
+  .skill-head { font-weight: 700; margin-bottom: 6px; }
+  .skill-head span { font-weight: 400; color: var(--muted); font-size: 13px; }
+
+  .scoring-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .scoring-table th, .scoring-table td {
+    border: 1px solid var(--line);
+    padding: 10px;
+    text-align: right;
+  }
+  .scoring-table th { background: var(--soft); }
+  .scoring-table td.score { width: 160px; text-align: center; }
+  .scoring-table input[type="number"] {
+    width: 80px;
+    padding: 8px;
+    border: 1px solid #b9c0cc;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .total-row td { background: var(--soft); font-weight: 700; }
+  .total-output { font-size: 16px; }
+
+  .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .topic-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 230px; }
+  .topic-box h3 { font-size: 15px; margin: 0 0 8px; }
+  .topic-box textarea { min-height: 150px; }
+
+  .actions-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    background: var(--soft);
+    color: var(--ink);
+  }
+  .btn.primary { background: var(--orange); color: #ffffff; }
+  .btn.danger { background: #fee2e2; color: #991b1b; }
+
+  .scoring-table input.note { width: 100%; padding: 8px; border: 1px solid #b9c0cc; border-radius: 8px; }
+  .search { width: 100%; padding: 10px 12px; border: 1px solid #b9c0cc; border-radius: 8px; }
+  .table-wrap { overflow-x: auto; }
+  .table-wrap .btn { padding: 6px 12px; margin-left: 6px; }
+  .print-text { display: none; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; }
+
+  .field select { font: inherit; }
+  .bank-list { display: grid; gap: 8px; padding-right: 26px; }
+  .bank-list li { line-height: 1.9; }
+  .bank-list .btn, .asked-head .btn { padding: 3px 10px; font-size: 12px; margin-right: 8px; }
+  .asked { margin-top: 12px; }
+  .asked-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 8px; font-size: 14px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: #111827;
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* دسکتاپ: هدر همراه سایدبار ثابت می‌ماند */
+  @media screen and (min-width: 901px) {
+    .topbar { position: sticky; top: 0; height: 74px; z-index: 20; }
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .grid2, .cats, .topic-grid, .checkbox-list { grid-template-columns: 1fr; }
+    .main { padding: 14px; }
+    .card { padding: 18px; }
+  }
+
+
+  /* ===== بازطراحی: باکس‌بندی و آیکون‌ها ===== */
+  body { background: linear-gradient(160deg, #e8edf4 0%, #f3f0ea 55%, #eef1f5 100%); }
+  .icon { width: 18px; height: 18px; flex: none; vertical-align: -4px; }
+  .icon.sm { width: 15px; height: 15px; vertical-align: -3px; }
+  .topbar { background: linear-gradient(90deg, #0d1420, #1b2430 60%, #263241); box-shadow: 0 4px 18px rgba(17,24,39,.25); }
+  .brand img { border-radius: 12px; background: #fff; padding: 3px; }
+  .sidebar { background: linear-gradient(180deg, #1b2430, #141c27); }
+  .steps button { display: flex; align-items: center; gap: 9px; border: 1px solid transparent; transition: .15s; }
+  .steps button .step-status { margin-right: auto; display: inline-flex; opacity: .85; }
+  .steps button:not(:disabled):hover { border-color: #334155; }
+  .steps button.active { background: linear-gradient(90deg, #ed6123, #f07f3c); box-shadow: 0 6px 16px rgba(237,97,35,.35); }
+  .actions button, .actions .file-label { display: flex; align-items: center; justify-content: center; gap: 8px; transition: .15s; border: 1px solid #2c3a4d; }
+  .actions button:hover, .actions .file-label:hover { background: #2f4055; transform: translateY(-1px); }
+  .actions button.primary { background: linear-gradient(90deg, #ed6123, #f07f3c); border-color: transparent; }
+  .storage { border: 1px solid #263241; }
+  .card { border-radius: 20px; border-top: 4px solid var(--orange); box-shadow: 0 14px 36px rgba(17,24,39,.09); }
+  .card h1 { display: flex; align-items: center; gap: 10px; }
+  .card h1 .icon { width: 26px; height: 26px; color: var(--orange); background: #fff1e8; border-radius: 9px; padding: 5px; box-sizing: content-box; }
+  .section { background: #fbfcfe; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .section > h2 { display: flex; align-items: center; gap: 8px; background: linear-gradient(90deg, #fff1e8, var(--soft)); }
+  .section > h2 .icon { color: var(--orange); }
+  .field { background: #ffffff; transition: .15s; }
+  .field:focus-within { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(237,97,35,.14); }
+  .field label { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+  .field label .icon { color: #94a3b8; }
+  .field:focus-within label .icon { color: var(--orange); }
+  .field input, .field textarea, .field select { background: #fbfcfe; }
+  .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--orange); background: #fff; }
+  .cat, .skill-group, .topic-box { background: #ffffff; transition: .15s; }
+  .cat:has(input:checked), .skill-group:has(input:checked) { border-color: var(--orange); background: #fff8f3; box-shadow: 0 0 0 3px rgba(237,97,35,.10); }
+  .skill-group { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .check { border-radius: 9px; padding: 6px 8px; }
+  .check:hover { background: #f4f6f9; }
+  .check:has(input:checked) { background: #fff1e8; font-weight: 600; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); transition: .15s; }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(17,24,39,.10); }
+  .btn.primary { background: linear-gradient(90deg, #ed6123, #f07f3c); border-color: transparent; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .scoring-table { border-radius: 12px; overflow: hidden; }
+  .scoring-table th { background: linear-gradient(90deg, #fff1e8, var(--soft)); }
+  .scoring-table tbody tr:hover td { background: #fffaf6; }
+  .search { background: #fbfcfe; }
+  .search:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(237,97,35,.14); }
+  .bank-list { list-style: none; padding: 0; counter-reset: bankq; }
+  .bank-list li { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; line-height: 1.8; }
+  .bank-list li::before { counter-increment: bankq; content: counter(bankq, persian); flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: var(--soft); color: var(--muted); border-radius: 8px; font-size: 12px; font-weight: 700; }
+  .bank-list li .btn { margin-right: auto; flex: none; }
+  .asked { background: #fff; border: 1px solid var(--line); border-right: 5px solid var(--orange); border-radius: 14px; padding: 14px; }
+  .asked-head { align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; background: #fff1e8; color: #c24e14; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; margin-left: 6px; }
+  .chip.level { background: var(--soft); color: var(--muted); }
+  .asked-q { font-weight: 700; line-height: 1.9; margin: 6px 0 10px; }
+  .rating-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; background: var(--soft); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; }
+  .rating-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #333; }
+  .rating-label .icon { color: var(--orange); }
+  .rating-btn { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; transition: .15s; }
+  .rating-btn:hover { transform: translateY(-1px); border-color: #b9c0cc; }
+  .rating-btn.active[data-rating="none"] { background: #374151; border-color: #374151; color: #fff; }
+  .rating-btn.active[data-rating="weak"] { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .rating-btn.active[data-rating="medium"] { background: #d97706; border-color: #d97706; color: #fff; }
+  .rating-btn.active[data-rating="good"] { background: #059669; border-color: #059669; color: #fff; }
+  .rating-btn.active[data-rating="excellent"] { background: linear-gradient(90deg, #ed6123, #f07f3c); border-color: transparent; color: #fff; box-shadow: 0 6px 14px rgba(237,97,35,.35); }
+  .asked-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .asked-summary .sum-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; }
+  .asked-summary .sum-chip .icon { color: var(--orange); }
+  .asked-summary .sum-chip.total { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .print-rating { display: none; }
+  .toast { display: flex; align-items: center; gap: 8px; box-shadow: 0 12px 30px rgba(17,24,39,.35); }
+  .toast .icon { color: #f07f3c; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .file-label:focus-within { outline: 2px solid var(--orange); outline-offset: 2px; }
+  @media (max-width: 640px) {
+    .scoring-table { display: block; overflow-x: auto; }
+    .rating-btn { padding: 6px 10px; }
+    .section { padding: 12px; }
+  }
+
+  @media print {
+    .field textarea, .topic-box textarea { display: none; }
+    .print-text { display: block; }
+    .card[data-step="list"] { display: none !important; }
+    .rating-row { display: none !important; }
+    .print-rating { display: block; font-weight: 700; margin-top: 8px; }
+    .section { border: 0; padding: 0; background: #fff; }
+    .topbar, .sidebar, .actions-bar, .toast, .no-print { display: none !important; }
+    .layout { display: block; }
+    .main { padding: 0; max-width: none; }
+    .card {
+      display: block !important;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      margin: 0 0 12mm;
+      break-before: page;
+    }
+    .card[data-step="1"] { break-before: auto; }
+    body { background: #ffffff; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="icon-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="icon-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol><symbol id="icon-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol><symbol id="icon-map-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="icon-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="icon-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol><symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol><symbol id="icon-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol><symbol id="icon-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol><symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol><symbol id="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol><symbol id="icon-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="icon-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol><symbol id="icon-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol><symbol id="icon-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol><symbol id="icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol><symbol id="icon-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol><symbol id="icon-printer" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol><symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol><symbol id="icon-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol><symbol id="icon-shuffle" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></symbol><symbol id="icon-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol><symbol id="icon-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></symbol><symbol id="icon-thumbs-up" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></symbol><symbol id="icon-minus" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol><symbol id="icon-trending-down" viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></symbol><symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol><symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="icon-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol><symbol id="icon-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol><symbol id="icon-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol><symbol id="icon-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol><symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="icon-bar-chart" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol></defs></svg>
+
+<div class="topbar">
+  <div class="brand">
+    <img src="assets/logo.png" alt="Simora">
+    <div>
+      <strong>SIMORA</strong>
+      <span dir="ltr">BEYOND IMAGINATION</span>
+    </div>
+  </div>
+  <div class="status" id="storageStatus">هیچ پیش‌نویس ذخیره‌شده‌ای نیست</div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>مراحل فرم</h2>
+    <nav class="steps" aria-label="مراحل فرم">
+      <button class="step-btn active" data-step="1">۱. اطلاعات کاندید</button>
+      <button class="step-btn" data-step="2">۲. سؤالات مصاحبه</button>
+      <button class="step-btn" data-step="3">۳. سؤالات تکمیلی</button>
+      <button class="step-btn" data-step="bank">بانک سؤال تخصصی</button>
+      <button class="step-btn" data-step="4">۴. ارزیابی و امتیاز</button>
+      <button class="step-btn" data-step="5">۵. موضوعات اضافی</button>
+      <button class="step-btn" data-step="6">۶. نتیجه نهایی</button>
+    </nav>
+    <p class="lock-hint" id="lockHint">مراحل به ترتیب باز می‌شوند؛ اول مرحله ۱ را کامل کنید.</p>
+
+    <div class="actions">
+      <button class="primary" id="saveBtn" type="button">ذخیره در دیتابیس</button>
+      <button id="listBtn" type="button">لیست کاندیداها</button>
+      <button id="newBtn" type="button">کاندید جدید</button>
+      <button id="exportBtn" type="button">دانلود JSON</button>
+      <label class="file-label">آپلود JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      <button id="printBtn" type="button">چاپ / PDF</button>
+      <button class="danger" id="logoutBtn" type="button">خروج</button>
+    </div>
+
+    <div class="storage">
+      <strong>ذخیره‌سازی</strong><br>
+      برای ثبت نهایی «ذخیره در دیتابیس» را بزنید. تا قبل از آن، نوشته‌ها به‌صورت پیش‌نویس در همین مرورگر می‌مانند.
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="card hidden no-print" data-step="list">
+      <h1>لیست کاندیداها</h1>
+      <p class="subtitle" id="listStatus"></p>
+      <input class="search" id="search" placeholder="جستجوی نام" aria-label="جستجوی نام">
+      <div class="table-wrap">
+        <table class="scoring-table">
+          <thead><tr><th>نام</th><th>تاریخ مصاحبه</th><th>امتیاز</th><th>نتیجه</th><th></th></tr></thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <form id="interviewForm">
+      <section class="card" data-step="1">
+        <h1>۱. اطلاعات کاندید</h1>
+        <p class="subtitle">مشخصات و مهارت‌های کاندید را کامل کنید.</p>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="interviewDate">تاریخ مصاحبه</label>
+            <input type="date" id="interviewDate" name="interviewDate">
+          </div>
+          <div class="field">
+            <label for="fillDate">تاریخ پر کردن</label>
+            <input type="date" id="fillDate" name="fillDate">
+          </div>
+          <div class="field">
+            <label for="candidateName">نام و نام خانوادگی</label>
+            <input id="candidateName" name="candidateName" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="phone">شماره تماس</label>
+            <input id="phone" name="phone" inputmode="tel">
+          </div>
+          <div class="field">
+            <label for="city">شهر / محل سکونت</label>
+            <input id="city" name="city">
+          </div>
+          <div class="field">
+            <label for="mainSkill">مهارت یا تخصص اصلی</label>
+            <input id="mainSkill" name="mainSkill">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>دسته‌بندی تخصص</h2>
+          <div class="cats">
+            <div class="cat">
+              <label class="check">
+                <input type="checkbox" name="category" value="mora-insight">
+                <span><b dir="ltr">MORA INSIGHT</b><small>پژوهش، ارزیابی و تضمین کیفیت</small></span>
+              </label>
+            </div>
+            <div class="cat">
+              <label class="check">
+                <input type="checkbox" name="category" value="mora-create">
+                <span><b dir="ltr">MORA CREATE</b><small>طراحی و تولید</small></span>
+              </label>
+            </div>
+            <div class="cat">
+              <label class="check">
+                <input type="checkbox" name="category" value="mora-reach">
+                <span><b dir="ltr">MORA REACH</b><small>انتشار و پایش</small></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>مهارت‌ها</h2>
+
+          <div class="skill-group">
+            <div class="skill-head"><bdi>MORA INSIGHT</bdi> — <span>پژوهش، ارزیابی و تضمین کیفیت</span></div>
+            <div class="checkbox-list">
+              <label class="check"><input type="checkbox" name="skill" value="research-idea"> پژوهش و ایده‌پردازی</label>
+              <label class="check"><input type="checkbox" name="skill" value="content-scenario"> طراحی محتوا و سناریو</label>
+              <label class="check"><input type="checkbox" name="skill" value="validation"> ارزیابی و اعتبارسنجی</label>
+              <label class="check"><input type="checkbox" name="skill" value="quality"> تضمین کیفیت و استانداردها</label>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-head"><bdi>MORA CREATE</bdi> — <span>طراحی و تولید</span></div>
+            <div class="checkbox-list">
+              <label class="check"><input type="checkbox" name="skill" value="office-writing"> آفیس و نویسندگی</label>
+              <label class="check"><input type="checkbox" name="skill" value="graphic"> طراحی گرافیک</label>
+              <label class="check"><input type="checkbox" name="skill" value="filming"> تصویربرداری</label>
+              <label class="check"><input type="checkbox" name="skill" value="editing"> تدوین و پس‌تولید</label>
+              <label class="check"><input type="checkbox" name="skill" value="voice-acting"> اجرا و دوبلاژ</label>
+              <label class="check"><input type="checkbox" name="skill" value="digital-dev"> توسعه دیجیتال</label>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-head"><bdi>MORA REACH</bdi> — <span>انتشار و پایش</span></div>
+            <div class="checkbox-list">
+              <label class="check"><input type="checkbox" name="skill" value="site-management"> مدیریت وب‌سایت</label>
+              <label class="check"><input type="checkbox" name="skill" value="app-management"> مدیریت اپلیکیشن</label>
+              <label class="check"><input type="checkbox" name="skill" value="publishing"> نشر و عرضه محصولات</label>
+              <label class="check"><input type="checkbox" name="skill" value="distribution"> رسانه و توزیع محتوا</label>
+              <label class="check"><input type="checkbox" name="skill" value="monitoring"> پایش و تحلیل عملکرد</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="2">
+        <h1>۲. سؤالات مصاحبه</h1>
+        <p class="subtitle">پاسخ‌های متنی و گزینه‌های انتخابی را تکمیل کنید.</p>
+
+        <div class="section">
+          <h2>سؤالات اصلی</h2>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q1">۱. چه مهارت‌هایی دارید؟</label>
+            <textarea id="q1" name="q1" rows="3"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q2">۲. با چه نرم‌افزارهایی کار کرده‌اید؟</label>
+            <textarea id="q2" name="q2" rows="3"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q3">۳. میزان تسلط شما به مهارت تخصصی‌تان چقدر است؟</label>
+            <div class="checkbox-list" style="margin-top: 6px;">
+              <label class="check"><input type="radio" name="q3" value="low"> کم</label>
+              <label class="check"><input type="radio" name="q3" value="medium"> متوسط</label>
+              <label class="check"><input type="radio" name="q3" value="good"> خوب</label>
+              <label class="check"><input type="radio" name="q3" value="high"> بالا</label>
+              <label class="check"><input type="radio" name="q3" value="excellent"> عالی</label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q4">۴. آیا سابقهٔ فعالیت تیمی یا پروژه‌ای دارید؟</label>
+            <div class="checkbox-list" style="margin-bottom: 8px;">
+              <label class="check"><input type="radio" name="q4" value="yes"> بله</label>
+              <label class="check"><input type="radio" name="q4" value="no"> خیر</label>
+            </div>
+            <label for="q4Detail">توضیحات</label>
+            <textarea id="q4Detail" name="q4Detail" rows="2"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q5">۵. آیا نمونه‌کار یا پروژه‌ای برای ارائه دارید؟</label>
+            <div class="checkbox-list" style="margin-bottom: 8px;">
+              <label class="check"><input type="radio" name="q5" value="yes"> بله</label>
+              <label class="check"><input type="radio" name="q5" value="no"> خیر</label>
+            </div>
+            <label for="portfolioLink">لینک نمونه‌کارها</label>
+            <input id="portfolioLink" name="portfolioLink" placeholder="https://...">
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="intro">خودتان را در چند جمله معرفی کنید</label>
+            <textarea id="intro" name="intro" rows="4"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="3">
+        <h1>۳. سؤالات تکمیلی</h1>
+        <p class="subtitle">سؤالات همکاری، زمان آزاد و تجربهٔ تیمی.</p>
+
+        <div class="section">
+          <h2>سؤالات تکمیلی</h2>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q6">۶. چرا برای همکاری با این مجموعه علاقه دارید؟</label>
+            <textarea id="q6" name="q6" rows="3"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q7">۷. در صورت بروز اختلاف با یکی از اعضا چه می‌کنید؟</label>
+            <textarea id="q7" name="q7" rows="3"></textarea>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="q8">۸. چه هدفی از عضویت در این مجموعه دارید؟</label>
+            <textarea id="q8" name="q8" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>زمان و تجربهٔ تیمی</h2>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="availability">چقدر وقت آزاد در مجموعه زمان دارید؟</label>
+            <div class="checkbox-list" style="margin-top: 6px;">
+              <label class="check"><input type="radio" name="availability" value="less-than-one-day"> کمتر از یک روز</label>
+              <label class="check"><input type="radio" name="availability" value="one-to-two-days"> یک تا دو روز</label>
+              <label class="check"><input type="radio" name="availability" value="three-plus-days"> سه روز و بیشتر</label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="teamExperience">چه تجربه‌ای از همکاری در تیم دارید؟</label>
+            <textarea id="teamExperience" name="teamExperience" rows="4"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="bank">
+        <h1>بانک سؤال تخصصی</h1>
+        <p class="subtitle">برای هر مهارت ۳۰۰ سؤال هست (۱۰۰ آسان، ۱۰۰ متوسط، ۱۰۰ سخت). سؤال‌ها پس از کامل شدن مرحله ۱ و بر اساس مهارت‌های انتخاب‌شده لود می‌شوند. هر سؤالی که پرسیدید را اضافه کنید، پاسخش را بنویسید و مشخص کنید کاندید چطور جواب داد.</p>
+        <input type="hidden" name="asked">
+
+        <div class="grid2 no-print">
+          <div class="field">
+            <label for="bankSkill">مهارت</label>
+            <select id="bankSkill"></select>
+          </div>
+          <div class="field">
+            <label for="bankLevel">درجه سختی</label>
+            <select id="bankLevel">
+              <option value="easy">آسان</option>
+              <option value="medium">متوسط</option>
+              <option value="hard">سخت</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions-bar no-print">
+          <button class="btn" id="randomBtn" type="button">افزودن ۳ سؤال تصادفی</button>
+        </div>
+        <ol class="bank-list no-print" id="bankList"></ol>
+
+        <div class="section">
+          <h2>سؤال‌های پرسیده‌شده و پاسخ‌ها</h2>
+          <div class="asked-summary no-print" id="askedSummary"></div>
+          <div id="askedList"></div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="4">
+        <h1>۴. ارزیابی و امتیاز</h1>
+        <p class="subtitle">امتیاز هر معیار از ۱ تا ۱۰؛ امتیاز کل تا ۷۰ به‌صورت خودکار محاسبه می‌شود.</p>
+
+        <div class="section">
+          <h2>ارزیابی مصاحبه‌گر</h2>
+          <table class="scoring-table">
+            <thead>
+              <tr>
+                <th>معیار</th>
+                <th>امتیاز (۱ تا ۱۰)</th>
+                <th>توضیح</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>مهارت تخصصی</td><td class="score"><input type="number" min="1" max="10" name="score-skill" aria-label="امتیاز مهارت تخصصی"></td><td><input class="note" name="note-skill" maxlength="300" aria-label="توضیح مهارت تخصصی"></td></tr>
+              <tr><td>خلاقیت</td><td class="score"><input type="number" min="1" max="10" name="score-creativity" aria-label="امتیاز خلاقیت"></td><td><input class="note" name="note-creativity" maxlength="300" aria-label="توضیح خلاقیت"></td></tr>
+              <tr><td>مسئولیت‌پذیری</td><td class="score"><input type="number" min="1" max="10" name="score-responsibility" aria-label="امتیاز مسئولیت‌پذیری"></td><td><input class="note" name="note-responsibility" maxlength="300" aria-label="توضیح مسئولیت‌پذیری"></td></tr>
+              <tr><td>کار تیمی</td><td class="score"><input type="number" min="1" max="10" name="score-teamwork" aria-label="امتیاز کار تیمی"></td><td><input class="note" name="note-teamwork" maxlength="300" aria-label="توضیح کار تیمی"></td></tr>
+              <tr><td>نظم و تعهد</td><td class="score"><input type="number" min="1" max="10" name="score-discipline" aria-label="امتیاز نظم و تعهد"></td><td><input class="note" name="note-discipline" maxlength="300" aria-label="توضیح نظم و تعهد"></td></tr>
+              <tr><td>انگیزه و علاقه</td><td class="score"><input type="number" min="1" max="10" name="score-motivation" aria-label="امتیاز انگیزه و علاقه"></td><td><input class="note" name="note-motivation" maxlength="300" aria-label="توضیح انگیزه و علاقه"></td></tr>
+              <tr><td>قدرت یادگیری</td><td class="score"><input type="number" min="1" max="10" name="score-learning" aria-label="امتیاز قدرت یادگیری"></td><td><input class="note" name="note-learning" maxlength="300" aria-label="توضیح قدرت یادگیری"></td></tr>
+              <tr class="total-row">
+                <td>امتیاز کل</td>
+                <td class="score"><output class="total-output" id="totalScore" dir="ltr">0 / 70</output></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="field" style="margin-top: 16px;">
+            <label for="interviewerNote">نظر کلی مصاحبه‌گر</label>
+            <textarea id="interviewerNote" name="interviewerNote" rows="5"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="5">
+        <h1>۵. موضوعات اضافی</h1>
+        <p class="subtitle">مواردی که در سؤالات قبلی مطرح نشده‌اند؛ همین‌جا بنویسید.</p>
+
+        <div class="section">
+          <h2>موضوعات اضافی و توضیحات آزاد</h2>
+
+          <div class="topic-grid">
+            <div class="topic-box">
+              <h3>موضوع اول / نکتهٔ تکمیلی</h3>
+              <textarea id="topic1" name="topic1" rows="6"></textarea>
+            </div>
+            <div class="topic-box">
+              <h3>موضوع دوم / نکتهٔ تکمیلی</h3>
+              <textarea id="topic2" name="topic2" rows="6"></textarea>
+            </div>
+            <div class="topic-box">
+              <h3>موضوع سوم / نکتهٔ تکمیلی</h3>
+              <textarea id="topic3" name="topic3" rows="6"></textarea>
+            </div>
+            <div class="topic-box">
+              <h3>موضوع چهارم / نکتهٔ تکمیلی</h3>
+              <textarea id="topic4" name="topic4" rows="6"></textarea>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 16px;">
+            <label for="notes">نکات مهم مصاحبه یا توضیحات تکمیلی</label>
+            <textarea id="notes" name="notes" rows="6"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-step="6">
+        <h1>۶. نتیجه نهایی</h1>
+        <p class="subtitle">نتیجهٔ مصاحبه و مشخصات مصاحبه‌گر را ثبت کنید.</p>
+
+        <div class="section">
+          <h2>نتیجهٔ مصاحبه</h2>
+          <div class="checkbox-list" style="margin-top: 6px;">
+            <label class="check"><input type="radio" name="result" value="accepted"> پذیرش</label>
+            <label class="check"><input type="radio" name="result" value="conditional"> پذیرش مشروط</label>
+            <label class="check"><input type="radio" name="result" value="retry"> نیازمند مصاحبهٔ مجدد</label>
+            <label class="check"><input type="radio" name="result" value="rejected"> عدم پذیرش</label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>توضیحات نهایی مصاحبه‌گر</h2>
+          <div class="field">
+            <label for="finalNotes">توضیحات</label>
+            <textarea id="finalNotes" name="finalNotes" rows="6"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>مشخصات مصاحبه‌گر</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="interviewerName">نام مصاحبه‌گر</label>
+              <input id="interviewerName" name="interviewerName">
+            </div>
+            <div class="field">
+              <label for="signatureDate">تاریخ ثبت نتیجه</label>
+              <input type="date" id="signatureDate" name="signatureDate">
+            </div>
+          </div>
+
+        </div>
+
+        <div class="actions-bar no-print">
+          <button class="btn primary" id="saveBottomBtn" type="button">ذخیره در دیتابیس</button>
+          <button class="btn" id="printBottomBtn" type="button">چاپ / PDF</button>
+          <button class="btn" id="newBottomBtn" type="button">کاندید جدید</button>
+        </div>
+      </section>
+    </form>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const DRAFT_KEY = "simora-interview-form-v2";
+  const SCORES = ["skill", "creativity", "responsibility", "teamwork", "discipline", "motivation", "learning"];
+  const RESULTS = { accepted: "پذیرش", conditional: "پذیرش مشروط", retry: "مصاحبهٔ مجدد", rejected: "عدم پذیرش" };
+  const form = document.getElementById("interviewForm");
+  const toastEl = document.getElementById("toast");
+  const statusEl = document.getElementById("storageStatus");
+
+  let currentId = null;   // شناسهٔ کاندید در دیتابیس
+  let dirty = false;      // تغییر ذخیره‌نشده در دیتابیس
+  let saving = false;
+  let version = 0;
+  let candidates = [];
+  let toastTimer = null;
+  let draftTimer = null;
+
+  function icon(name, cls) {
+    return '<svg class="icon' + (cls ? " " + cls : "") + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-' + name + '"></use></svg>';
+  }
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function setButtonLabel(button, label, iconName) {
+    button.dataset.label = label;
+    button.innerHTML = icon(iconName || button.dataset.icon || "check", "sm") + "<span>" + escapeHtml(label) + "</span>";
+  }
+
+  // آیکون‌گذاری دکمه‌ها، عنوان‌ها و برچسب فیلدها
+  function decorate() {
+    const stepIcons = { "1": "user", "2": "message", "3": "help", "bank": "database", "4": "star", "5": "file", "6": "flag" };
+    document.querySelectorAll(".step-btn").forEach(function (button) {
+      button.dataset.icon = stepIcons[button.getAttribute("data-step")] || "file";
+      if (!button.dataset.label) button.dataset.label = button.textContent.trim();
+    });
+    const buttonIcons = {
+      saveBtn: "save", saveBottomBtn: "save", listBtn: "list", newBtn: "plus",
+      newBottomBtn: "plus", exportBtn: "download", printBtn: "printer",
+      printBottomBtn: "printer", logoutBtn: "logout", randomBtn: "shuffle"
+    };
+    Object.keys(buttonIcons).forEach(function (id) {
+      const button = document.getElementById(id);
+      if (button) setButtonLabel(button, button.textContent.trim(), buttonIcons[id]);
+    });
+    const importLabel = document.querySelector(".file-label");
+    if (importLabel) {
+      const input = importLabel.querySelector("input");
+      importLabel.innerHTML = icon("upload", "sm") + "<span>آپلود JSON</span>";
+      importLabel.appendChild(input);
+    }
+    document.querySelectorAll(".card").forEach(function (card) {
+      const heading = card.querySelector("h1");
+      if (heading && !heading.querySelector(".icon")) {
+        heading.insertAdjacentHTML("afterbegin",
+          icon(stepIcons[card.getAttribute("data-step")] || "list"));
+      }
+    });
+    document.querySelectorAll(".section > h2").forEach(function (heading) {
+      if (!heading.querySelector(".icon")) {
+        heading.insertAdjacentHTML("afterbegin", icon("layers", "sm"));
+      }
+    });
+    const labelIcons = [
+      [/date/i, "calendar"], [/candidate|interviewer/i, "user"], [/phone/i, "phone"],
+      [/city/i, "map-pin"], [/skill/i, "briefcase"], [/portfolio/i, "link"],
+      [/bank/i, "database"], [/search/i, "search"]
+    ];
+    document.querySelectorAll(".field label[for]").forEach(function (label) {
+      if (label.querySelector(".icon")) return;
+      const key = label.getAttribute("for");
+      const match = labelIcons.find(function (pair) { return pair[0].test(key); });
+      label.insertAdjacentHTML("afterbegin", icon(match ? match[1] : "edit", "sm"));
+    });
+  }
+
+  function toast(message) {
+    toastEl.innerHTML = icon("zap", "sm") + "<span>" + escapeHtml(message) + "</span>";
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2800);
+  }
+
+  function updateStatus() {
+    if (dirty) statusEl.textContent = "تغییرات هنوز ذخیره نشده";
+    else statusEl.textContent = currentId ? "ذخیره شده" : "کاندید جدید";
+  }
+
+  function updateTotal() {
+    const total = SCORES.reduce(function (sum, name) {
+      const value = Number(form.elements["score-" + name].value) || 0;
+      return sum + Math.min(10, Math.max(0, value));
+    }, 0);
+    document.getElementById("totalScore").textContent = total + " / 70";
+  }
+
+  function collectData() {
+    const data = {};
+    form.querySelectorAll("[name]").forEach(function (el) {
+      if (el.type === "checkbox") {
+        if (!data[el.name]) data[el.name] = [];
+        if (el.checked) data[el.name].push(el.value);
+      } else if (el.type === "radio") {
+        if (el.checked) data[el.name] = el.value;
+      } else {
+        data[el.name] = el.value;
+      }
+    });
+    return data;
+  }
+
+  function applyData(data) {
+    form.reset();
+    form.querySelectorAll("[name]").forEach(function (el) {
+      const value = data[el.name];
+      if (el.type === "checkbox") el.checked = [].concat(value || []).indexOf(el.value) !== -1;
+      else if (el.type === "radio") el.checked = value === el.value;
+      else el.value = value || "";
+    });
+    updateTotal();
+    renderBank();
+  }
+
+  // ---------- بانک سؤال ----------
+  const LEVELS = { easy: "آسان", medium: "متوسط", hard: "سخت" };
+  const bankSkill = document.getElementById("bankSkill");
+  const bankLevel = document.getElementById("bankLevel");
+  const bankCache = {};   // "skill/level" -> سؤال‌های لودشده از سرور
+  let bankLoading = false;
+  let bankError = "";
+  let asked = [];
+
+  function skillName(value) {
+    const box = form.querySelector('input[name="skill"][value="' + value + '"]');
+    return box ? box.parentNode.textContent.trim() : value;
+  }
+
+  function makeButton(text, className, handler) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = text;
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  // فقط مهارت‌های انتخاب‌شده در مرحله ۱ در بانک سؤال می‌آیند
+  function fillSkills() {
+    const checked = Array.from(form.querySelectorAll('input[name="skill"]:checked'));
+    const previous = bankSkill.value;
+    bankSkill.textContent = "";
+    if (!checked.length) {
+      bankSkill.add(new Option("ابتدا در مرحله ۱ مهارت انتخاب کنید", ""));
+      return;
+    }
+    checked.forEach(function (b) {
+      bankSkill.add(new Option(skillName(b.value), b.value));
+    });
+    if (checked.some(function (b) { return b.value === previous; })) bankSkill.value = previous;
+  }
+
+  function isAsked(question) {
+    return asked.some(function (item) { return item.q === question; });
+  }
+
+  function questions() {
+    return bankCache[bankSkill.value + "/" + bankLevel.value] || [];
+  }
+
+  // سؤال‌های مهارت و سطح انتخاب‌شده فقط بعد از کامل شدن مرحله ۱ لود می‌شوند
+  async function loadQuestions(force) {
+    if (!stepComplete("1") || !bankSkill.value) return;
+    const key = bankSkill.value + "/" + bankLevel.value;
+    if (bankCache[key] || bankLoading || (bankError && !force)) return;
+    bankLoading = true;
+    bankError = "";
+    renderQuestions();
+    try {
+      const data = await api("GET", "/questions/" + bankSkill.value + "/" + bankLevel.value);
+      bankCache[key] = Array.isArray(data) ? data : [];
+    } catch (error) {
+      bankError = error.message;
+    } finally {
+      bankLoading = false;
+      renderQuestions();
+    }
+  }
+
+  function renderQuestions() {
+    const list = document.getElementById("bankList");
+    if (!stepComplete("1")) list.textContent = "برای دیدن سؤال‌ها اول مرحله ۱ را کامل کنید (نام، شماره تماس و حداقل یک مهارت).";
+    else if (!bankSkill.value) list.textContent = "در مرحله ۱ حداقل یک مهارت انتخاب کنید.";
+    else if (bankLoading) list.textContent = "در حال دریافت سؤال‌ها…";
+    else if (questions().length) list.textContent = "";
+    else if (bankError) list.textContent = bankError;
+    else list.textContent = "سؤالی برای این مهارت و سطح پیدا نشد.";
+    questions().forEach(function (question) {
+      const item = document.createElement("li");
+      item.append(question);
+      const button = makeButton("", "btn", function () { addQuestions([question]); });
+      button.innerHTML = icon(isAsked(question) ? "check" : "plus", "sm") +
+        "<span>" + (isAsked(question) ? "اضافه شد" : "افزودن") + "</span>";
+      button.disabled = isAsked(question);
+      item.appendChild(button);
+      list.appendChild(item);
+    });
+  }
+
+  function storeAsked() {
+    form.elements.asked.value = asked.length ? JSON.stringify(asked) : "";
+  }
+
+  // کیفیت پاسخ کاندید به هر سؤال پرسیده‌شده
+  const RATINGS = [
+    { value: "none", label: "پاسخ نداد", icon: "x", score: 0 },
+    { value: "weak", label: "ضعیف", icon: "trending-down", score: 1 },
+    { value: "medium", label: "متوسط", icon: "minus", score: 2 },
+    { value: "good", label: "خوب", icon: "thumbs-up", score: 3 },
+    { value: "excellent", label: "عالی", icon: "award", score: 4 }
+  ];
+  function ratingOf(item) {
+    return RATINGS.find(function (r) { return r.value === item.rating; }) || null;
+  }
+  function renderAskedSummary() {
+    const box = document.getElementById("askedSummary");
+    if (!asked.length) { box.innerHTML = ""; return; }
+    const rated = asked.filter(function (item) { return ratingOf(item); });
+    const chips = RATINGS.map(function (r) {
+      const count = asked.filter(function (item) { return item.rating === r.value; }).length;
+      return '<span class="sum-chip">' + icon(r.icon, "sm") + r.label + ": " + count + "</span>";
+    });
+    let total = '<span class="sum-chip total">' + icon("bar-chart", "sm") +
+      "پرسیده‌شده: " + asked.length + "</span>";
+    if (rated.length) {
+      const score = rated.reduce(function (sum, item) { return sum + ratingOf(item).score; }, 0);
+      const percent = Math.round(score / (rated.length * 4) * 100);
+      total += '<span class="sum-chip total">' + icon("target", "sm") +
+        "کیفیت پاسخ‌ها: " + percent + "٪</span>";
+    }
+    if (rated.length < asked.length) {
+      total += '<span class="sum-chip">' + icon("clock", "sm") +
+        (asked.length - rated.length) + " سؤال هنوز ارزیابی نشده</span>";
+    }
+    box.innerHTML = total + chips.join("");
+  }
+
+  function renderAsked() {
+    const list = document.getElementById("askedList");
+    list.textContent = asked.length ? "" : "هنوز سؤالی اضافه نشده است.";
+    asked.forEach(function (item, index) {
+      const box = document.createElement("div");
+      box.className = "field asked";
+      const head = document.createElement("div");
+      head.className = "asked-head";
+      const chips = document.createElement("span");
+      chips.innerHTML = '<span class="chip">' + icon("briefcase", "sm") +
+        escapeHtml(skillName(item.skill)) + '</span><span class="chip level">' +
+        icon("bar-chart", "sm") + escapeHtml(LEVELS[item.level] || item.level || "") + "</span>";
+      const deleteBtn = makeButton("", "btn danger no-print", function () {
+        if ((item.answer || item.rating) && !confirm("این سؤال و پاسخش حذف شود؟")) return;
+        asked.splice(index, 1);
+        storeAsked();
+        renderAsked();
+        renderQuestions();
+        onChange();
+      });
+      deleteBtn.innerHTML = icon("trash", "sm") + "<span>حذف</span>";
+      head.append(chips, deleteBtn);
+      const question = document.createElement("div");
+      question.className = "asked-q";
+      question.textContent = item.q;
+      const answer = document.createElement("textarea");
+      answer.value = item.answer || "";
+      answer.setAttribute("aria-label", "پاسخ: " + item.q);
+      answer.placeholder = "پاسخ کاندید / یادداشت مصاحبه‌گر";
+      // این تابع پیش از onChange فرم اجرا می‌شود
+      answer.addEventListener("input", function () { item.answer = answer.value; storeAsked(); });
+
+      // چطور جواب داد؟
+      const ratingRow = document.createElement("div");
+      ratingRow.className = "rating-row";
+      const ratingLabel = document.createElement("span");
+      ratingLabel.className = "rating-label";
+      ratingLabel.innerHTML = icon("target", "sm") + "<span>چطور جواب داد؟</span>";
+      ratingRow.appendChild(ratingLabel);
+      const printRating = document.createElement("div");
+      printRating.className = "print-rating";
+      function paintRating() {
+        ratingRow.querySelectorAll(".rating-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.dataset.rating === item.rating);
+          btn.setAttribute("aria-pressed", btn.dataset.rating === item.rating ? "true" : "false");
+        });
+        const rating = ratingOf(item);
+        printRating.textContent = rating ? "کیفیت پاسخ: " + rating.label : "کیفیت پاسخ: ارزیابی نشده";
+      }
+      RATINGS.forEach(function (rating) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rating-btn";
+        btn.dataset.rating = rating.value;
+        btn.innerHTML = icon(rating.icon, "sm") + "<span>" + rating.label + "</span>";
+        btn.addEventListener("click", function () {
+          item.rating = rating.value;
+          storeAsked();
+          paintRating();
+          renderAskedSummary();
+          onChange();
+        });
+        ratingRow.appendChild(btn);
+      });
+      paintRating();
+      box.append(head, question, answer, ratingRow, printRating);
+      list.appendChild(box);
+    });
+    renderAskedSummary();
+  }
+
+  function addQuestions(list) {
+    if (!list.length) return toast("همهٔ سؤال‌های این سطح اضافه شده‌اند");
+    list.forEach(function (question) {
+      asked.push({ skill: bankSkill.value, level: bankLevel.value, q: question, answer: "" });
+    });
+    storeAsked();
+    renderAsked();
+    renderQuestions();
+    onChange();
+  }
+
+  function addRandom() {
+    const pool = questions().filter(function (q) { return !isAsked(q); });
+    const picked = [];
+    while (picked.length < 3 && pool.length) {
+      picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    if (picked.length) addQuestions(picked);
+    else loadQuestions(true);
+  }
+
+  function renderBank() {
+    try {
+      const parsed = JSON.parse(form.elements.asked.value || "[]");
+      asked = Array.isArray(parsed) ? parsed.filter(function (item) {
+        return item && typeof item.q === "string";
+      }) : [];
+    } catch (error) { asked = []; }
+    fillSkills();
+    renderAsked();
+    renderQuestions();
+    updateStepLocks();
+  }
+
+  // ---------- قفل مراحل ----------
+  // هر مرحله فقط وقتی باز می‌شود که مرحله‌های قبلی کامل شده باشند.
+  const STEP_NAMES = {
+    "1": "مرحله ۱", "2": "مرحله ۲", "3": "مرحله ۳",
+    "bank": "بانک سؤال", "4": "مرحله ۴", "5": "مرحله ۵", "6": "مرحله ۶"
+  };
+  // پیش‌نیاز هر مرحله
+  const STEP_REQUIRES = {
+    "1": [], "2": ["1"], "bank": ["1"], "3": ["1", "2"],
+    "4": ["1", "2", "3", "bank"], "5": ["1", "2", "3", "bank", "4"],
+    "6": ["1", "2", "3", "bank", "4", "5"]
+  };
+
+  function fieldValue(name) {
+    const el = form.elements[name];
+    return el && typeof el.value === "string" ? el.value.trim() : "";
+  }
+  function radioValue(name) {
+    const el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+
+  function stepComplete(step) {
+    if (step === "1") {
+      return Boolean(fieldValue("candidateName") && fieldValue("phone") &&
+        form.querySelector('input[name="skill"]:checked'));
+    }
+    if (step === "2") {
+      return Boolean(fieldValue("q1") && fieldValue("q2") && radioValue("q3") &&
+        radioValue("q4") && radioValue("q5") && fieldValue("intro"));
+    }
+    if (step === "3") {
+      return Boolean(fieldValue("q6") && fieldValue("q7") && fieldValue("q8") &&
+        radioValue("availability") && fieldValue("teamExperience"));
+    }
+    if (step === "bank") {
+      return asked.length > 0 && asked.every(function (item) {
+        return RATINGS.some(function (r) { return r.value === item.rating; });
+      });
+    }
+    if (step === "4") {
+      return SCORES.every(function (name) {
+        const n = Number(fieldValue("score-" + name));
+        return n >= 1 && n <= 10;
+      });
+    }
+    if (step === "5") {
+      return Boolean(fieldValue("topic1") || fieldValue("topic2") ||
+        fieldValue("topic3") || fieldValue("topic4") || fieldValue("notes"));
+    }
+    if (step === "6") {
+      return Boolean(radioValue("result") && fieldValue("interviewerName") &&
+        fieldValue("signatureDate"));
+    }
+    return true;
+  }
+
+  function stepUnlocked(step) {
+    return (STEP_REQUIRES[step] || []).every(stepComplete);
+  }
+
+  function lockReason(step) {
+    const missing = (STEP_REQUIRES[step] || []).filter(function (s) { return !stepComplete(s); });
+    return missing.length
+      ? "برای باز شدن " + STEP_NAMES[step] + " اول " + STEP_NAMES[missing[0]] + " را کامل کنید."
+      : "";
+  }
+
+  function updateStepLocks() {
+    document.querySelectorAll(".step-btn").forEach(function (button) {
+      const step = button.getAttribute("data-step");
+      if (!button.dataset.label) button.dataset.label = button.textContent.trim();
+      const unlocked = stepUnlocked(step);
+      button.disabled = !unlocked;
+      button.title = unlocked ? "" : lockReason(step);
+      button.innerHTML = icon(button.dataset.icon || "file", "sm") +
+        "<span>" + escapeHtml(button.dataset.label) + "</span>" +
+        '<span class="step-status">' +
+        (!unlocked ? icon("lock", "sm") : stepComplete(step) ? icon("check", "sm") : "") +
+        "</span>";
+    });
+    const order = ["1", "bank", "2", "3", "4", "5", "6"];
+    const next = order.find(function (s) { return !stepComplete(s); });
+    document.getElementById("lockHint").textContent = next
+      ? "مراحل به ترتیب باز می‌شوند؛ الان نوبت " + STEP_NAMES[next] + " است."
+      : "همه مراحل کامل شده‌اند؛ فرم آماده ذخیره است.";
+  }
+
+  // تغییر فیلترها تغییرِ رکورد حساب نمی‌شود
+  [bankSkill, bankLevel].forEach(function (el) {
+    el.addEventListener("input", function (event) { event.stopPropagation(); });
+    el.addEventListener("change", function (event) {
+      event.stopPropagation();
+      renderQuestions();
+      loadQuestions(true);
+    });
+  });
+  form.querySelectorAll('input[name="skill"]').forEach(function (box) {
+    box.addEventListener("change", function () {
+      fillSkills();
+      renderQuestions();
+      loadQuestions(true);
+    });
+  });
+
+  function writeDraft() {
+    clearTimeout(draftTimer);
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ id: currentId, dirty: dirty, data: collectData() }));
+    } catch (error) { /* مرورگر اجازهٔ ذخیره نداد */ }
+  }
+
+  function removeDraft() {
+    clearTimeout(draftTimer);
+    try { localStorage.removeItem(DRAFT_KEY); } catch (error) { /* مهم نیست */ }
+  }
+
+  let storage = "jsonbin"; // از سرور پرسیده می‌شود
+
+  // حالت بدون دیتابیس: همان عملیات روی حافظهٔ مرورگر
+  const STORE_KEY = "simora-candidates-v1";
+  function localApi(method, url, body) {
+    const records = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    const id = url.split("/")[2];
+    const index = records.findIndex(function (r) { return r.id === id; });
+    if (id && index === -1) {
+      const missing = new Error("این کاندید پیدا نشد");
+      missing.status = 404;
+      throw missing;
+    }
+    if (method === "GET") {
+      if (id) return records[index].data;
+      return records.map(function (r) {
+        return {
+          id: r.id,
+          name: r.data.candidateName || "",
+          date: r.data.interviewDate || "",
+          result: r.data.result || "",
+          total: SCORES.reduce(function (sum, n) { return sum + (Number(r.data["score-" + n]) || 0); }, 0)
+        };
+      });
+    }
+    let savedId = id;
+    if (method === "DELETE") records.splice(index, 1);
+    else if (method === "PUT") records[index].data = body.data;
+    else {
+      savedId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      records.unshift({ id: savedId, data: body.data });
+    }
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(records));
+    } catch (error) {
+      throw new Error("مرورگر اجازهٔ ذخیره نداد یا حافظه پر است");
+    }
+    return { id: savedId };
+  }
+
+  async function api(method, url, body) {
+    if (storage === "browser" && url.indexOf("/candidates") === 0) return localApi(method, url, body);
+    let response;
+    try {
+      response = await fetch("/api" + url, {
+        method: method,
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (error) {
+      throw new Error("ارتباط با سرور برقرار نشد");
+    }
+    const json = await response.json().catch(function () { return {}; });
+    if (response.status === 401) {
+      writeDraft();
+      location.reload();
+    }
+    if (!response.ok) {
+      const error = new Error(json.error || "خطا در سرور");
+      error.status = response.status;
+      throw error;
+    }
+    return json;
+  }
+
+  async function save() {
+    if (saving) return;
+    if (!form.elements.candidateName.value.trim()) {
+      showStep("1");
+      form.elements.candidateName.focus();
+      toast("نام کاندید را وارد کنید");
+      return;
+    }
+    saving = true;
+    const savedVersion = version;
+    const savedId = currentId;
+    toast("در حال ذخیره…");
+    try {
+      const body = { data: collectData() };
+      const result = savedId
+        ? await api("PUT", "/candidates/" + savedId, body)
+        : await api("POST", "/candidates", body);
+      currentId = result.id;
+      dirty = version !== savedVersion;
+      writeDraft();
+      updateStatus();
+      toast("ذخیره شد");
+    } catch (error) {
+      if (error.status === 404) {
+        currentId = null;
+        toast("این کاندید حذف شده؛ دوباره ذخیره کنید تا جدید ثبت شود");
+      } else {
+        toast(error.message);
+      }
+    } finally {
+      saving = false;
+    }
+  }
+
+  function confirmDiscard() {
+    return !dirty || confirm("تغییرات ذخیره‌نشده از بین می‌رود. ادامه می‌دهید؟");
+  }
+
+  // فرم را با یک رکورد (یا خالی) جایگزین می‌کند
+  function setRecord(id, data) {
+    currentId = id;
+    dirty = false;
+    version += 1;
+    applyData(data);
+    removeDraft();
+    updateStatus();
+    showStep("1");
+  }
+
+  function newCandidate() {
+    if (saving || !confirmDiscard()) return;
+    setRecord(null, {});
+  }
+
+  function renderList() {
+    const term = document.getElementById("search").value.trim();
+    const body = document.getElementById("listBody");
+    const shown = candidates.filter(function (c) { return c.name.indexOf(term) !== -1; });
+    body.textContent = "";
+    shown.forEach(function (c) {
+      const row = body.insertRow();
+      const date = c.date ? new Date(c.date).toLocaleDateString("fa-IR") : "—";
+      [c.name, date, c.total + " / 70", RESULTS[c.result] || "—"].forEach(function (text) {
+        const cell = row.insertCell();
+        cell.textContent = text;
+        if (text.indexOf(" / ") !== -1) cell.dir = "ltr";
+      });
+      const actions = row.insertCell();
+      [["باز کردن", "btn", openCandidate, "eye"], ["حذف", "btn danger", deleteCandidate, "trash"]].forEach(function (item) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = icon(item[3], "sm") + "<span>" + item[0] + "</span>";
+        button.className = item[1];
+        button.addEventListener("click", function () { item[2](c); });
+        actions.appendChild(button);
+      });
+    });
+    document.getElementById("listStatus").textContent = shown.length + " کاندید";
+  }
+
+  async function showList() {
+    showStep("list");
+    document.getElementById("listStatus").textContent = "در حال دریافت…";
+    try {
+      candidates = await api("GET", "/candidates");
+      renderList();
+    } catch (error) {
+      document.getElementById("listStatus").textContent = error.message;
+    }
+  }
+
+  async function openCandidate(candidate) {
+    if (saving || !confirmDiscard()) return;
+    try {
+      setRecord(candidate.id, await api("GET", "/candidates/" + candidate.id));
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  async function deleteCandidate(candidate) {
+    if (saving || !confirm("«" + candidate.name + "» برای همیشه حذف شود؟")) return;
+    try {
+      await api("DELETE", "/candidates/" + candidate.id);
+      if (currentId === candidate.id) {
+        currentId = null;
+        dirty = false;
+        applyData({});
+        removeDraft();
+        updateStatus();
+      }
+      showList();
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  async function logout() {
+    if (saving) return toast("در حال ذخیره است؛ چند لحظه صبر کنید");
+    if (dirty && !confirm("تغییرات ذخیره‌نشده پاک می‌شود. خارج می‌شوید؟")) return;
+    try {
+      await api("POST", "/logout");
+      removeDraft();
+      dirty = false;
+      location.reload();
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  function showStep(step) {
+    if (step !== "list" && !stepUnlocked(step)) {
+      toast(lockReason(step));
+      return;
+    }
+    document.querySelectorAll(".card").forEach(function (card) {
+      card.classList.toggle("hidden", card.getAttribute("data-step") !== step);
+    });
+    document.querySelectorAll(".step-btn").forEach(function (button) {
+      button.classList.toggle("active", button.getAttribute("data-step") === step);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (step === "bank") loadQuestions(true);
+  }
+
+  function exportJson() {
+    const payload = { exportedAt: new Date().toISOString(), data: collectData() };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "simora-interview.json";
+    link.click();
+    URL.revokeObjectURL(url);
+    toast("فایل JSON دانلود شد");
+  }
+
+  function importJson(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (saving) return toast("در حال ذخیره است؛ چند لحظه صبر کنید");
+    if (!file || !confirmDiscard()) return;
+    file.text().then(function (text) {
+      const parsed = JSON.parse(text);
+      setRecord(null, parsed.data || parsed);   // به‌عنوان کاندید جدید
+      onChange();
+      toast("فایل بارگذاری شد؛ برای ثبت، ذخیره را بزنید");
+    }).catch(function () { toast("فایل JSON معتبر نیست"); });
+  }
+
+  function onChange() {
+    dirty = true;
+    version += 1;
+    updateTotal();
+    updateStatus();
+    updateStepLocks();
+    // به محض کامل شدن مرحله ۱، سؤال‌های مهارت انتخاب‌شده لود می‌شوند
+    if (stepComplete("1")) loadQuestions();
+    // اگر مرحله فعلی قفل شده باشد، به اولین مرحله ناتمام برگرد
+    const active = document.querySelector(".step-btn.active");
+    if (active && !stepUnlocked(active.getAttribute("data-step"))) {
+      const order = ["1", "bank", "2", "3", "4", "5", "6"];
+      showStep(order.find(function (s) { return stepUnlocked(s) && !stepComplete(s); }) || "1");
+    }
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(writeDraft, 400);
+  }
+
+  function on(id, handler) { document.getElementById(id).addEventListener("click", handler); }
+
+  document.querySelectorAll(".step-btn").forEach(function (button) {
+    button.addEventListener("click", function () { showStep(button.getAttribute("data-step")); });
+  });
+  on("randomBtn", addRandom);
+  on("saveBtn", save);
+  on("saveBottomBtn", save);
+  on("newBtn", newCandidate);
+  on("newBottomBtn", newCandidate);
+  on("listBtn", showList);
+  on("logoutBtn", logout);
+  on("exportBtn", exportJson);
+  on("printBtn", function () { window.print(); });
+  on("printBottomBtn", function () { window.print(); });
+  document.getElementById("importFile").addEventListener("change", importJson);
+  document.getElementById("search").addEventListener("input", renderList);
+  form.addEventListener("submit", function (event) { event.preventDefault(); });
+  form.addEventListener("input", onChange);
+  form.addEventListener("change", function (event) {
+    const el = event.target;
+    if (el.type === "number" && el.value !== "") {
+      el.value = Math.min(10, Math.max(1, Math.round(Number(el.value) || 1)));
+    }
+    onChange();
+  });
+
+  // چاپ: متن کامل کادرها به‌جای textarea
+  window.addEventListener("beforeprint", function () {
+    form.querySelectorAll("textarea").forEach(function (area) {
+      let copy = area.nextElementSibling;
+      if (!copy || !copy.classList.contains("print-text")) {
+        copy = document.createElement("div");
+        copy.className = "print-text";
+        area.after(copy);
+      }
+      copy.textContent = area.value;
+    });
+  });
+
+  window.addEventListener("beforeunload", writeDraftIfDirty);
+  function writeDraftIfDirty() { if (dirty) writeDraft(); }
+
+  try {
+    let draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    // پیش‌نویس نسخهٔ قبلی فرم به‌عنوان تغییر ذخیره‌نشده منتقل می‌شود
+    const old = JSON.parse(localStorage.getItem("simora-interview-form-v1"));
+    if (!draft && old) {
+      draft = { id: null, dirty: true, data: old.data || {} };
+      delete draft.data.signature;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    }
+    localStorage.removeItem("simora-interview-form-v1");
+    if (draft) {
+      currentId = draft.id;
+      dirty = draft.dirty;
+      applyData(draft.data || {});
+      toast("پیش‌نویس بازیابی شد");
+    }
+  } catch (error) { /* پیش‌نویس خراب یا در دسترس نیست */ }
+  decorate();
+  renderBank();
+  updateTotal();
+  updateStatus();
+  updateStepLocks();
+  if (stepComplete("1")) loadQuestions();
+
+  // تا مشخص شدن محل ذخیره، دکمه‌ها غیرفعال می‌مانند
+  const storageButtons = ["saveBtn", "saveBottomBtn", "listBtn"].map(function (id) { return document.getElementById(id); });
+  storageButtons.forEach(function (b) { b.disabled = true; });
+  api("GET", "/config").then(function (config) {
+    storage = config.storage;
+    storageButtons.forEach(function (b) { b.disabled = false; });
+    if (storage === "browser") {
+      setButtonLabel(document.getElementById("saveBtn"), "ذخیرهٔ کاندید", "save");
+      setButtonLabel(document.getElementById("saveBottomBtn"), "ذخیرهٔ کاندید", "save");
+      document.querySelector(".storage").textContent = "کاندیداها فقط در مرورگر همین دستگاه ذخیره می‌شوند. برای پشتیبان، «دانلود JSON» بگیرید.";
+      updateStatus();
+    }
+  }).catch(function (error) { toast(error.message); });
+})();
+</script>
+</body>
+</html>
